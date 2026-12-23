@@ -301,6 +301,10 @@ export interface DeformedMapBundle {
   trueLayers: ProjectedMapLayers;
   rawDeformedLayers: ProjectedMapLayers;
   smoothDeformedLayers: ProjectedMapLayers;
+  /** D'Arcy Thompson transformation graticule lines (true vs TPS-warped) */
+  trueGridLines: Point2D[][];
+  rawDeformedGridLines: Point2D[][];
+  smoothDeformedGridLines: Point2D[][];
   /** Exact TPS-transformed landmark coordinates matching each deformed layer */
   rawLandmarkPositions: Record<string, Point2D>;
   smoothLandmarkPositions: Record<string, Point2D>;

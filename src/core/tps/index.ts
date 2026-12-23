@@ -379,6 +379,36 @@ export function buildDeformedMapBundle(
   const ne = projection.project(n, e);
   const bounds = { minX: sw.x, maxX: ne.x, minY: sw.y, maxY: ne.y };
 
+  // Build D'Arcy Thompson transformation grid (subdivided regular km mesh)
+  const span = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY);
+  const gridStepKm = span > 34 ? 4 : 2.5;
+  const trueGridLines: Point2D[][] = [];
+  const xStart = Math.floor(bounds.minX / gridStepKm) * gridStepKm;
+  const xEnd = Math.ceil(bounds.maxX / gridStepKm) * gridStepKm;
+  const yStart = Math.floor(bounds.minY / gridStepKm) * gridStepKm;
+  const yEnd = Math.ceil(bounds.maxY / gridStepKm) * gridStepKm;
+  const samples = 36;
+
+  for (let gx = xStart; gx <= xEnd + 1e-6; gx += gridStepKm) {
+    const line: Point2D[] = [];
+    for (let k = 0; k <= samples; k++) {
+      const y = yStart + ((yEnd - yStart) * k) / samples;
+      line.push({ x: gx, y });
+    }
+    trueGridLines.push(line);
+  }
+  for (let gy = yStart; gy <= yEnd + 1e-6; gy += gridStepKm) {
+    const line: Point2D[] = [];
+    for (let k = 0; k <= samples; k++) {
+      const x = xStart + ((xEnd - xStart) * k) / samples;
+      line.push({ x, y: gy });
+    }
+    trueGridLines.push(line);
+  }
+
+  const rawDeformedGridLines = trueGridLines.map((line) => line.map((pt) => rawTps.transform(pt)));
+  const smoothDeformedGridLines = trueGridLines.map((line) => line.map((pt) => smoothTps.transform(pt)));
+
   const rawDeformedLayers = deformMapLayers(trueLayers, rawTps);
   const smoothDeformedLayers = deformMapLayers(trueLayers, smoothTps);
 
@@ -398,6 +428,9 @@ export function buildDeformedMapBundle(
     trueLayers,
     rawDeformedLayers,
     smoothDeformedLayers,
+    trueGridLines,
+    rawDeformedGridLines,
+    smoothDeformedGridLines,
     rawLandmarkPositions,
     smoothLandmarkPositions,
     rawSummary,

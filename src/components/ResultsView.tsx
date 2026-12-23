@@ -21,8 +21,10 @@ import type {
   SolverMode,
 } from '../types';
 import {
+  DEFAULT_CAMERA,
   MapCanvas,
   computeSharedViewportBounds,
+  type MapCamera,
   type MapCanvasHandle,
 } from './MapCanvas';
 import { ScatterPlot } from './ScatterPlot';
@@ -69,9 +71,18 @@ export function ResultsView({
   const [isPlaying, setIsPlaying] = useState(false);
   const [showJacobian, setShowJacobian] = useState(false);
   const [showMetro, setShowMetro] = useState(true);
+  const [showWarpGrid, setShowWarpGrid] = useState(true);
   const [showVectors, setShowVectors] = useState(true);
   const [showUncertainty, setShowUncertainty] = useState(true);
+  const [camera, setCamera] = useState<MapCamera>(DEFAULT_CAMERA);
+  const [hoveredLandmarkId, setHoveredLandmarkId] = useState<string | null>(null);
   const [copiedNotice, setCopiedNotice] = useState(false);
+
+  // Reset synchronized camera when switching city
+  useEffect(() => {
+    setCamera(DEFAULT_CAMERA);
+    setHoveredLandmarkId(null);
+  }, [city.id]);
 
   const leftMapRef = useRef<MapCanvasHandle | null>(null);
   const rightMapRef = useRef<MapCanvasHandle | null>(null);
@@ -115,6 +126,13 @@ export function ResultsView({
     return tpsVariant === 'raw'
       ? analysis.deformedMap.rawLandmarkPositions
       : analysis.deformedMap.smoothLandmarkPositions;
+  }, [analysis, tpsVariant]);
+
+  const activeGridLines = useMemo(() => {
+    if (!analysis?.deformedMap) return null;
+    return tpsVariant === 'raw'
+      ? analysis.deformedMap.rawDeformedGridLines
+      : analysis.deformedMap.smoothDeformedGridLines;
   }, [analysis, tpsVariant]);
 
   const activeTpsSummary = useMemo(() => {
@@ -437,6 +455,13 @@ export function ResultsView({
               </button>
               <button
                 type="button"
+                className={`toggle-pill ${showWarpGrid ? 'active' : ''}`}
+                onClick={() => setShowWarpGrid((v) => !v)}
+              >
+                {t.showWarpGrid}
+              </button>
+              <button
+                type="button"
                 className={`toggle-pill ${showJacobian ? 'active' : ''}`}
                 onClick={() => setShowJacobian((v) => !v)}
               >
@@ -509,9 +534,17 @@ export function ResultsView({
                   locale={locale}
                   trueLayers={deformedMap?.trueLayers ?? null}
                   deformedLayers={activeDeformedLayers}
+                  trueGridLines={deformedMap?.trueGridLines ?? null}
+                  deformedGridLines={activeGridLines}
+                  showWarpGrid={showWarpGrid}
                   landmarks={reconstruction.landmarks}
+                  edgeResiduals={reconstruction.edgeResiduals}
                   morphT={0}
                   viewportBounds={viewportBounds}
+                  camera={camera}
+                  onCameraChange={setCamera}
+                  hoveredLandmarkId={hoveredLandmarkId}
+                  onHoverLandmark={setHoveredLandmarkId}
                   showTrueGhost={false}
                   showVectors={false}
                   showUncertainty={false}
@@ -542,10 +575,18 @@ export function ResultsView({
                 locale={locale}
                 trueLayers={deformedMap?.trueLayers ?? null}
                 deformedLayers={activeDeformedLayers}
+                trueGridLines={deformedMap?.trueGridLines ?? null}
+                deformedGridLines={activeGridLines}
+                showWarpGrid={showWarpGrid}
                 deformedLandmarkPositions={activeLandmarkPositions}
                 landmarks={reconstruction.landmarks}
+                edgeResiduals={reconstruction.edgeResiduals}
                 morphT={morphPct / 100}
                 viewportBounds={viewportBounds}
+                camera={camera}
+                onCameraChange={setCamera}
+                hoveredLandmarkId={hoveredLandmarkId}
+                onHoverLandmark={setHoveredLandmarkId}
                 showTrueGhost={compareMode === 'overlay'}
                 showVectors={showVectors}
                 showUncertainty={showUncertainty}

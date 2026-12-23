@@ -766,6 +766,52 @@ a:hover {
   aspect-ratio: 4 / 3;
 }
 
+.map-zoom-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  background: rgba(250, 248, 243, 0.92);
+  backdrop-filter: blur(4px);
+  z-index: 4;
+}
+
+.map-zoom-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.map-zoom-btn:last-child {
+  border-bottom: none;
+}
+
+.map-zoom-btn:hover {
+  background: var(--bg-linen);
+  color: var(--ink);
+}
+
+.map-hover-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 6px 10px;
+  background: rgba(250, 248, 243, 0.94);
+  border: 1px solid var(--rule-strong);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  z-index: 4;
+}
+
 .map-comparison-grid.single .map-canvas-wrap {
   aspect-ratio: 16 / 10;
   max-height: 640px;

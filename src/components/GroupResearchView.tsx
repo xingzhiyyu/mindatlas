@@ -6,7 +6,7 @@ import { CITIES, CITY_ORDER } from '../data/cities';
 import { getPresentMetroLines } from '../data/metroColors';
 import type { Translations } from '../i18n/translations';
 import type { CityId, CityVectorMap, GroupAggregationResult, Locale, SolverMode } from '../types';
-import { MapCanvas, computeSharedViewportBounds } from './MapCanvas';
+import { DEFAULT_CAMERA, MapCanvas, computeSharedViewportBounds, type MapCamera } from './MapCanvas';
 
 interface GroupResearchViewProps {
   locale: Locale;
@@ -22,7 +22,15 @@ export function GroupResearchView({ locale, t, initialCityId }: GroupResearchVie
   const [aggMethod, setAggMethod] = useState<'raw' | 'aligned'>('raw');
   const [solverMode, setSolverMode] = useState<SolverMode>('topology-basin');
   const [showMetro, setShowMetro] = useState(true);
+  const [showWarpGrid, setShowWarpGrid] = useState(true);
+  const [camera, setCamera] = useState<MapCamera>(DEFAULT_CAMERA);
+  const [hoveredLandmarkId, setHoveredLandmarkId] = useState<string | null>(null);
   const [data, setData] = useState<GroupStudyApiResponse | null>(null);
+
+  useEffect(() => {
+    setCamera(DEFAULT_CAMERA);
+    setHoveredLandmarkId(null);
+  }, [cityId]);
   const [vectorMap, setVectorMap] = useState<CityVectorMap | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -108,6 +116,13 @@ export function GroupResearchView({ locale, t, initialCityId }: GroupResearchVie
             >
               {t.showMetro}
             </button>
+            <button
+              type="button"
+              className={`toggle-pill ${showWarpGrid ? 'active' : ''}`}
+              onClick={() => setShowWarpGrid((v) => !v)}
+            >
+              {t.showWarpGrid}
+            </button>
           </div>
         </div>
 
@@ -183,6 +198,11 @@ export function GroupResearchView({ locale, t, initialCityId }: GroupResearchVie
                 vectorMap={vectorMap}
                 aggMethod={aggMethod}
                 showMetro={showMetro}
+                showWarpGrid={showWarpGrid}
+                camera={camera}
+                onCameraChange={setCamera}
+                hoveredLandmarkId={hoveredLandmarkId}
+                onHoverLandmark={setHoveredLandmarkId}
               />
             ))}
           </div>
@@ -212,6 +232,11 @@ interface CohortMapPanelProps {
   vectorMap: CityVectorMap | null;
   aggMethod: 'raw' | 'aligned';
   showMetro: boolean;
+  showWarpGrid: boolean;
+  camera: MapCamera;
+  onCameraChange: (c: MapCamera) => void;
+  hoveredLandmarkId: string | null;
+  onHoverLandmark: (id: string | null) => void;
 }
 
 function CohortMapPanel({
@@ -223,6 +248,11 @@ function CohortMapPanel({
   vectorMap,
   aggMethod,
   showMetro,
+  showWarpGrid,
+  camera,
+  onCameraChange,
+  hoveredLandmarkId,
+  onHoverLandmark,
 }: CohortMapPanelProps) {
   const bundle = useMemo(() => {
     if (!vectorMap) return null;
@@ -314,10 +344,18 @@ function CohortMapPanel({
           locale={locale}
           trueLayers={bundle?.trueLayers ?? null}
           deformedLayers={bundle?.smoothDeformedLayers ?? null}
+          trueGridLines={bundle?.trueGridLines ?? null}
+          deformedGridLines={bundle?.smoothDeformedGridLines ?? null}
+          showWarpGrid={showWarpGrid}
           deformedLandmarkPositions={bundle?.smoothLandmarkPositions ?? null}
           landmarks={landmarks}
+          edgeResiduals={result.rawDistanceMap?.edgeResiduals ?? []}
           morphT={1}
           viewportBounds={viewportBounds}
+          camera={camera}
+          onCameraChange={onCameraChange}
+          hoveredLandmarkId={hoveredLandmarkId}
+          onHoverLandmark={onHoverLandmark}
           showTrueGhost={true}
           showVectors={aggMethod === 'raw'}
           showUncertainty={aggMethod === 'raw'}

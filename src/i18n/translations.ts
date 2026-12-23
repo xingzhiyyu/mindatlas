@@ -79,6 +79,7 @@ export interface Translations {
   tpsSmooth: string;
   showJacobian: string;
   showMetro: string;
+  showWarpGrid: string;
   showVectors: string;
   showUncertainty: string;
   morphReal: string;
@@ -235,6 +236,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     tpsSmooth: '正则平滑版',
     showJacobian: 'Jacobian 拉伸/折叠场',
     showMetro: '彩色地铁线路',
+    showWarpGrid: '空间形变网格',
     showVectors: '位移矢量',
     showUncertainty: '不确定性圆环',
     morphReal: '0% 真实地理',
@@ -401,6 +403,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     tpsSmooth: '正則平滑版',
     showJacobian: 'Jacobian 拉伸/折疊場',
     showMetro: '彩色地鐵路線',
+    showWarpGrid: '空間形變網格',
     showVectors: '位移矢量',
     showUncertainty: '不確定性圓環',
     morphReal: '0% 真實地理',
@@ -571,6 +574,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     tpsSmooth: 'Regularized Smooth',
     showJacobian: 'Jacobian Stretch / Fold',
     showMetro: 'Metro Lines',
+    showWarpGrid: 'Warp Grid',
     showVectors: 'Displacement Vectors',
     showUncertainty: 'Uncertainty Halos',
     morphReal: '0% Reality',
@@ -749,6 +753,7 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     tpsSmooth: '正則化スムージング',
     showJacobian: 'ヤコビアン伸縮・折り返し',
     showMetro: '地下鉄路線カラー',
+    showWarpGrid: '変形グリッド',
     showVectors: '変位ベクトル',
     showUncertainty: '不確実性リング',
     morphReal: '0% 現実の地図',
