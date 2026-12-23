@@ -1,0 +1,778 @@
+import {
+  AlertTriangle,
+  Check,
+  Download,
+  Pause,
+  Play,
+  PlusCircle,
+  RotateCcw,
+  Share2,
+  UploadCloud,
+} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { getPresentMetroLines } from '../data/metroColors';
+import { formatInsight } from '../i18n/reportText';
+import type { Translations } from '../i18n/translations';
+import type {
+  CityConfig,
+  CityVectorMap,
+  FullAnalysisBundle,
+  Locale,
+  SolverMode,
+} from '../types';
+import {
+  MapCanvas,
+  computeSharedViewportBounds,
+  type MapCanvasHandle,
+} from './MapCanvas';
+import { ScatterPlot } from './ScatterPlot';
+import { TriangleDiagram } from './TriangleDiagram';
+
+interface ResultsViewProps {
+  city: CityConfig;
+  locale: Locale;
+  t: Translations;
+  analysis: FullAnalysisBundle | null;
+  vectorMap: CityVectorMap | null;
+  isComputing: boolean;
+  isCaseStudy: boolean;
+  isSavedToGroup: boolean;
+  isSavingToGroup: boolean;
+  canContinueAnswering: boolean;
+  solverMode: SolverMode;
+  onChangeSolverMode: (mode: SolverMode) => void;
+  onContinueAnswering: () => void;
+  onSaveToGroup: () => void;
+  onRestart: () => void;
+}
+
+export function ResultsView({
+  city,
+  locale,
+  t,
+  analysis,
+  vectorMap,
+  isComputing,
+  isCaseStudy,
+  isSavedToGroup,
+  isSavingToGroup,
+  canContinueAnswering,
+  solverMode,
+  onChangeSolverMode,
+  onContinueAnswering,
+  onSaveToGroup,
+  onRestart,
+}: ResultsViewProps) {
+  const [compareMode, setCompareMode] = useState<'side-by-side' | 'overlay'>('side-by-side');
+  const [tpsVariant, setTpsVariant] = useState<'raw' | 'smooth'>('raw');
+  const [morphPct, setMorphPct] = useState(100);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [showJacobian, setShowJacobian] = useState(false);
+  const [showMetro, setShowMetro] = useState(true);
+  const [showVectors, setShowVectors] = useState(true);
+  const [showUncertainty, setShowUncertainty] = useState(true);
+  const [copiedNotice, setCopiedNotice] = useState(false);
+
+  const leftMapRef = useRef<MapCanvasHandle | null>(null);
+  const rightMapRef = useRef<MapCanvasHandle | null>(null);
+
+  // Smooth morph playback animation
+  useEffect(() => {
+    if (!isPlaying) return;
+    let rafId = 0;
+    let dir = morphPct >= 100 ? -1 : 1;
+    let cur = morphPct;
+    let lastTs = performance.now();
+
+    const step = (ts: number) => {
+      const dt = (ts - lastTs) / 1000;
+      lastTs = ts;
+      cur += dir * dt * 42;
+      if (cur >= 100) {
+        cur = 100;
+        dir = -1;
+      } else if (cur <= 0) {
+        cur = 0;
+        dir = 1;
+      }
+      setMorphPct(Math.round(cur));
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPlaying]);
+
+  const activeDeformedLayers = useMemo(() => {
+    if (!analysis?.deformedMap) return null;
+    return tpsVariant === 'raw'
+      ? analysis.deformedMap.rawDeformedLayers
+      : analysis.deformedMap.smoothDeformedLayers;
+  }, [analysis, tpsVariant]);
+
+  const activeLandmarkPositions = useMemo(() => {
+    if (!analysis?.deformedMap) return null;
+    return tpsVariant === 'raw'
+      ? analysis.deformedMap.rawLandmarkPositions
+      : analysis.deformedMap.smoothLandmarkPositions;
+  }, [analysis, tpsVariant]);
+
+  const activeTpsSummary = useMemo(() => {
+    if (!analysis?.deformedMap) return null;
+    return tpsVariant === 'raw'
+      ? analysis.deformedMap.rawSummary
+      : analysis.deformedMap.smoothSummary;
+  }, [analysis, tpsVariant]);
+
+  const viewportBounds = useMemo(() => {
+    if (!analysis) {
+      return { minX: -12, maxX: 12, minY: -10, maxY: 10 };
+    }
+    return computeSharedViewportBounds(
+      analysis.reconstruction.landmarks,
+      analysis.deformedMap?.trueLayers ?? null,
+      activeDeformedLayers,
+    );
+  }, [analysis, activeDeformedLayers]);
+
+  const presentMetroLines = useMemo(() => {
+    if (!analysis?.deformedMap) return [];
+    return getPresentMetroLines(city.id, analysis.deformedMap.trueLayers.railways);
+  }, [analysis?.deformedMap, city.id]);
+
+  if (isComputing || !analysis) {
+    return (
+      <main className="container" style={{ padding: '96px 28px', textAlign: 'center' }}>
+        <div className="eyebrow">WEB WORKER · SMACOF + TPS</div>
+        <h2 className="serif" style={{ fontSize: 30, margin: '12px 0' }}>
+          {t.computingMap}
+        </h2>
+      </main>
+    );
+  }
+
+  const { reconstruction, embeddability, report, deformedMap } = analysis;
+  const nameById = new Map(city.landmarks.map((l) => [l.id, l.name[locale]]));
+
+  const scalePct = report.overallScalePct;
+  const scaleDesc =
+    Math.abs(scalePct) < 8
+      ? t.scaleBalanced
+      : scalePct > 0
+        ? `+${scalePct}% ${t.scaleExpanded}`
+        : `${scalePct}% ${t.scaleCompressed}`;
+
+  const handleCopyShare = async () => {
+    const lines = [
+      `MindAtlas — ${city.name[locale]}`,
+      `${t.kpiScale}: ${reconstruction.overallScaleFactor.toFixed(2)}× (${scaleDesc})`,
+      `${t.kpiStress}: ${reconstruction.stress1.toFixed(3)} · ${t.kpiMAE}: ${reconstruction.meanAbsErrorKm.toFixed(2)} km`,
+      `${t.kpiTriangles}: ${embeddability.violatedTriangles.length} / ${embeddability.observedTrianglesCount}`,
+      '',
+      ...report.insights.map((ins) => `• ${formatInsight(ins, city, locale).headline}`),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopiedNotice(true);
+      setTimeout(() => setCopiedNotice(false), 2600);
+    } catch {
+      // Clipboard blocked in some contexts; ignore gracefully
+    }
+  };
+
+  const handleExportPng = () => {
+    const cRight = rightMapRef.current?.getCanvas();
+    const cLeft = leftMapRef.current?.getCanvas();
+    const source = cRight ?? cLeft;
+    if (!source) return;
+
+    const exportCanvas = document.createElement('canvas');
+    const pad = 40;
+    const headerH = 88;
+    const footerH = 44;
+
+    if (compareMode === 'side-by-side' && cLeft && cRight) {
+      exportCanvas.width = cLeft.width + cRight.width + pad * 3;
+      exportCanvas.height = Math.max(cLeft.height, cRight.height) + headerH + footerH + pad;
+    } else {
+      exportCanvas.width = source.width + pad * 2;
+      exportCanvas.height = source.height + headerH + footerH + pad;
+    }
+
+    const ctx = exportCanvas.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#f9f7f2';
+    ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+    ctx.fillStyle = '#1a1b1e';
+    ctx.font = '600 28px Georgia, serif';
+    ctx.fillText(`MindAtlas — ${city.name[locale]}`, pad, 42);
+    ctx.fillStyle = '#5a5e66';
+    ctx.font = '14px monospace';
+    ctx.fillText(
+      `Scale ${reconstruction.overallScaleFactor.toFixed(2)}x  |  Stress-1 ${reconstruction.stress1.toFixed(3)}  |  MAE ${reconstruction.meanAbsErrorKm.toFixed(2)} km  |  Violations ${embeddability.violatedTriangles.length}/${embeddability.observedTrianglesCount}`,
+      pad,
+      68,
+    );
+
+    if (compareMode === 'side-by-side' && cLeft && cRight) {
+      ctx.drawImage(cLeft, pad, headerH);
+      ctx.drawImage(cRight, cLeft.width + pad * 2, headerH);
+    } else {
+      ctx.drawImage(source, pad, headerH);
+    }
+
+    ctx.fillStyle = '#8a8d93';
+    ctx.font = '12px sans-serif';
+    ctx.fillText(
+      'Map data: © OpenStreetMap contributors (ODbL 1.0) · MindAtlas Cognitive Cartography',
+      pad,
+      exportCanvas.height - 18,
+    );
+
+    const url = exportCanvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mindatlas-${city.id}.png`;
+    a.click();
+  };
+
+  const primaryDiagText =
+    embeddability.diagnosis.primaryFactor === 'under-constrained'
+      ? t.diagUnderConstrained
+      : embeddability.diagnosis.primaryFactor === 'non-euclidean'
+        ? t.diagNonEuclidean
+        : embeddability.diagnosis.primaryFactor === 'numerical'
+          ? t.diagNumerical
+          : t.diagWellEmbedded;
+
+  const sortedResiduals = [...reconstruction.edgeResiduals].sort(
+    (a, b) => Math.abs(b.relativeError) - Math.abs(a.relativeError),
+  );
+
+  return (
+    <main>
+      {/* Results Header & KPI Strip */}
+      <section className="results-header">
+        <div className="container">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
+            <div>
+              <div className="eyebrow">
+                {t.resultsEyebrow} · {city.name[locale]}
+                {isCaseStudy ? ' · HK NON-METRIC CASE STUDY' : ''}
+              </div>
+              <h1 className="section-title" style={{ fontSize: 'clamp(30px, 4vw, 42px)' }}>
+                {t.resultsTitle}
+              </h1>
+            </div>
+
+            <div className="toolbar-group">
+              {canContinueAnswering && (
+                <button type="button" className="btn-primary" onClick={onContinueAnswering}>
+                  <PlusCircle size={15} />
+                  {t.continueAnswering}
+                </button>
+              )}
+              {!isCaseStudy && (
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={isSavedToGroup || isSavingToGroup}
+                  onClick={onSaveToGroup}
+                >
+                  {isSavedToGroup ? <Check size={15} /> : <UploadCloud size={15} />}
+                  {isSavedToGroup ? t.savedAnonymously : t.saveToResearch}
+                </button>
+              )}
+              <button type="button" className="btn-secondary" onClick={handleCopyShare}>
+                <Share2 size={15} />
+                {copiedNotice ? t.copiedShareLink : t.shareReport}
+              </button>
+              <button type="button" className="btn-secondary" onClick={handleExportPng}>
+                <Download size={15} />
+                {t.exportPng}
+              </button>
+              <button type="button" className="btn-ghost" onClick={onRestart}>
+                <RotateCcw size={14} />
+                {t.restartNew}
+              </button>
+            </div>
+          </div>
+
+          <div className="kpi-strip">
+            <div className="kpi-cell">
+              <div className="kpi-label">{t.kpiScale}</div>
+              <div className="kpi-value">{reconstruction.overallScaleFactor.toFixed(2)}×</div>
+              <div className="kpi-sub">{scaleDesc}</div>
+            </div>
+            <div className="kpi-cell">
+              <div className="kpi-label">{t.kpiStress}</div>
+              <div className="kpi-value">{reconstruction.stress1.toFixed(3)}</div>
+              <div className="kpi-sub">
+                RMSE {reconstruction.rmseFitKm.toFixed(2)} km · {reconstruction.converged ? 'converged' : 'max iter'}
+              </div>
+            </div>
+            <div className="kpi-cell">
+              <div className="kpi-label">{t.kpiMAE}</div>
+              <div className="kpi-value">{reconstruction.meanAbsErrorKm.toFixed(2)} km</div>
+              <div className="kpi-sub">
+                {reconstruction.meanSignedErrorKm >= 0 ? '+' : ''}
+                {reconstruction.meanSignedErrorKm.toFixed(2)} km bias
+              </div>
+            </div>
+            <div className="kpi-cell">
+              <div className="kpi-label">{t.kpiTriangles}</div>
+              <div className="kpi-value">
+                {embeddability.violatedTriangles.length} / {embeddability.observedTrianglesCount}
+              </div>
+              <div className="kpi-sub">
+                {Math.round(embeddability.violationRate * 100)}% violated
+              </div>
+            </div>
+            <div className="kpi-cell">
+              <div className="kpi-label">{t.kpiObserved}</div>
+              <div className="kpi-value">
+                {reconstruction.connectivity.observedEdges} / {reconstruction.connectivity.observedLandmarks}
+              </div>
+              <div className="kpi-sub">
+                {reconstruction.connectivity.isConnected ? '1 component' : `${reconstruction.connectivity.components.length} components`}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 01: Real Map vs. Warped Mental Map */}
+      <section className="section-block">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <h2 className="section-title">{t.mapSectionTitle}</h2>
+              <p className="section-lead">{t.mapSectionLead}</p>
+            </div>
+            <span className="tag barrier">{t.sharedScaleBadge}</span>
+          </div>
+
+          {activeTpsSummary?.hasSevereFolding && (
+            <div className="notice-banner danger" style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 3 }} />
+              <div>
+                {t.foldingWarning}{' '}
+                <span className="mono">
+                  (folded: {Math.round(activeTpsSummary.foldedFraction * 100)}%, min det(J) = {activeTpsSummary.minDet.toFixed(2)})
+                </span>
+              </div>
+            </div>
+          )}
+
+          {!reconstruction.connectivity.isGeometricallySufficient && (
+            <div className="notice-banner" style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 3 }} />
+              <div>{t.underConstrainedWarning}</div>
+            </div>
+          )}
+
+          <div className="map-toolbar">
+            <div className="toolbar-group">
+              <button
+                type="button"
+                className={`toggle-pill ${compareMode === 'side-by-side' ? 'active' : ''}`}
+                onClick={() => setCompareMode('side-by-side')}
+              >
+                {t.modeSideBySide}
+              </button>
+              <button
+                type="button"
+                className={`toggle-pill ${compareMode === 'overlay' ? 'active' : ''}`}
+                onClick={() => setCompareMode('overlay')}
+              >
+                {t.modeOverlay}
+              </button>
+              <span style={{ color: 'var(--rule-strong)' }}>|</span>
+              <button
+                type="button"
+                className={`toggle-pill ${tpsVariant === 'raw' ? 'active' : ''}`}
+                onClick={() => setTpsVariant('raw')}
+              >
+                {t.tpsRaw} (λ=1e-4)
+              </button>
+              <button
+                type="button"
+                className={`toggle-pill ${tpsVariant === 'smooth' ? 'active' : ''}`}
+                onClick={() => setTpsVariant('smooth')}
+              >
+                {t.tpsSmooth} (λ=0.15)
+              </button>
+            </div>
+
+            <div className="toolbar-group">
+              <span className="eyebrow" style={{ marginRight: 2 }}>
+                {t.solverLabel}:
+              </span>
+              {(
+                [
+                  ['topology-basin', t.solverTopologyBasin],
+                  ['pure-stress', t.solverPureStress],
+                  ['weak-prior', t.solverWeakPrior],
+                ] as const
+              ).map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={`toggle-pill ${solverMode === mode ? 'active' : ''}`}
+                  onClick={() => onChangeSolverMode(mode)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="toolbar-group">
+              <button
+                type="button"
+                className={`toggle-pill ${showMetro ? 'active' : ''}`}
+                onClick={() => setShowMetro((v) => !v)}
+              >
+                {t.showMetro}
+              </button>
+              <button
+                type="button"
+                className={`toggle-pill ${showJacobian ? 'active' : ''}`}
+                onClick={() => setShowJacobian((v) => !v)}
+              >
+                {t.showJacobian}
+              </button>
+              <button
+                type="button"
+                className={`toggle-pill ${showVectors ? 'active' : ''}`}
+                onClick={() => setShowVectors((v) => !v)}
+              >
+                {t.showVectors}
+              </button>
+              <button
+                type="button"
+                className={`toggle-pill ${showUncertainty ? 'active' : ''}`}
+                onClick={() => setShowUncertainty((v) => !v)}
+              >
+                {t.showUncertainty}
+              </button>
+            </div>
+          </div>
+
+          {/* 0% - 100% Continuous Morph Slider */}
+          <div className="morph-bar">
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ padding: '6px 10px' }}
+              onClick={() => setIsPlaying((p) => !p)}
+              aria-label={isPlaying ? 'Pause morph' : 'Play morph'}
+            >
+              {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+            </button>
+            <span className="mono" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+              {t.morphReal}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={morphPct}
+              onChange={(e) => {
+                setIsPlaying(false);
+                setMorphPct(Number(e.target.value));
+              }}
+              className="morph-slider"
+              aria-label="Map deformation progress"
+            />
+            <span className="mono" style={{ fontSize: 12, whiteSpace: 'nowrap' }}>
+              {t.morphMental}
+            </span>
+            <strong className="mono" style={{ fontSize: 13, minWidth: 42, textAlign: 'right' }}>
+              {morphPct}%
+            </strong>
+          </div>
+
+          <div className={`map-comparison-grid ${compareMode === 'overlay' ? 'single' : ''}`}>
+            {compareMode === 'side-by-side' && (
+              <div className="map-frame">
+                <div className="map-frame-header">
+                  <strong>{t.trueMapTitle}</strong>
+                  <span className="mono" style={{ color: 'var(--ink-muted)' }}>
+                    0% · 1:1 km
+                  </span>
+                </div>
+                <MapCanvas
+                  ref={leftMapRef}
+                  city={city}
+                  locale={locale}
+                  trueLayers={deformedMap?.trueLayers ?? null}
+                  deformedLayers={activeDeformedLayers}
+                  landmarks={reconstruction.landmarks}
+                  morphT={0}
+                  viewportBounds={viewportBounds}
+                  showTrueGhost={false}
+                  showVectors={false}
+                  showUncertainty={false}
+                  showMetro={showMetro}
+                />
+                <div className="map-attribution">
+                  <span>{vectorMap?.attribution ?? '© OpenStreetMap contributors'} ({vectorMap?.license ?? 'ODbL 1.0'})</span>
+                  <span className="mono">WGS84 Local Tangent Plane (km)</span>
+                </div>
+              </div>
+            )}
+
+            <div className="map-frame">
+              <div className="map-frame-header">
+                <strong>
+                  {compareMode === 'overlay'
+                    ? `${t.trueMapTitle} + ${t.mentalMapTitle}`
+                    : t.mentalMapTitle}
+                </strong>
+                <span className="mono" style={{ color: 'var(--ink-muted)' }}>
+                  {morphPct}% · {tpsVariant === 'raw' ? 'TPS Raw' : 'TPS Smooth'}
+                  {activeTpsSummary ? ` · median area ${activeTpsSummary.medianAreaRatio.toFixed(2)}×` : ''}
+                </span>
+              </div>
+              <MapCanvas
+                ref={rightMapRef}
+                city={city}
+                locale={locale}
+                trueLayers={deformedMap?.trueLayers ?? null}
+                deformedLayers={activeDeformedLayers}
+                deformedLandmarkPositions={activeLandmarkPositions}
+                landmarks={reconstruction.landmarks}
+                morphT={morphPct / 100}
+                viewportBounds={viewportBounds}
+                showTrueGhost={compareMode === 'overlay'}
+                showVectors={showVectors}
+                showUncertainty={showUncertainty}
+                showMetro={showMetro}
+                jacobianSummary={activeTpsSummary}
+                showJacobian={showJacobian}
+              />
+              <div className="map-attribution">
+                <span>{vectorMap?.attribution ?? '© OpenStreetMap contributors'}</span>
+                {activeTpsSummary && (
+                  <span className="mono">
+                    det(J) ∈ [{activeTpsSummary.minDet.toFixed(2)}, {activeTpsSummary.maxDet.toFixed(2)}] · bending {activeTpsSummary.bendingEnergy.toFixed(1)}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {showMetro && presentMetroLines.length > 0 && (
+            <div className="metro-legend" aria-label={t.showMetro}>
+              {presentMetroLines.map((line) => (
+                <span key={line.id} className="metro-legend-item">
+                  <span className="metro-swatch" style={{ backgroundColor: line.color }} />
+                  {line.label[locale]}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Section 02: Distance Errors & Scatterplot */}
+      <section className="section-block">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <h2 className="section-title">{t.errorSectionTitle}</h2>
+              <p className="section-lead">{t.errorSectionLead}</p>
+            </div>
+          </div>
+
+          <div className="two-col-grid">
+            <ScatterPlot
+              city={city}
+              locale={locale}
+              t={t}
+              edges={reconstruction.edgeResiduals}
+              overallScaleFactor={reconstruction.overallScaleFactor}
+            />
+
+            <div className="data-table-wrap" style={{ maxHeight: 420, overflowY: 'auto' }}>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{t.tablePair}</th>
+                    <th className="num">{t.tableEstimated}</th>
+                    <th className="num">{t.tableTrue}</th>
+                    <th className="num">{t.tableAbsErr}</th>
+                    <th className="num">{t.tableRelErr}</th>
+                    <th className="num">{t.tableMdsRes}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedResiduals.map((e) => {
+                    const relPct = Math.round(e.relativeError * 100);
+                    return (
+                      <tr key={`${e.idA}-${e.idB}`}>
+                        <td>
+                          <div>
+                            {nameById.get(e.idA)} — {nameById.get(e.idB)}
+                          </div>
+                          {e.isCrossBarrier && (
+                            <span className="tag barrier" style={{ marginTop: 2 }}>
+                              {city.barrier.name[locale]}
+                            </span>
+                          )}
+                        </td>
+                        <td className="num">{e.estimatedKm.toFixed(2)}</td>
+                        <td className="num">{e.trueKm.toFixed(2)}</td>
+                        <td className="num">
+                          {e.perceptionErrorKm >= 0 ? '+' : ''}
+                          {e.perceptionErrorKm.toFixed(2)}
+                        </td>
+                        <td className="num">
+                          <span className={`tag ${relPct > 10 ? 'over' : relPct < -10 ? 'under' : ''}`}>
+                            {relPct >= 0 ? '+' : ''}
+                            {relPct}%
+                          </span>
+                        </td>
+                        <td className="num" style={{ color: Math.abs(e.mdsResidualKm) > 0.4 ? 'var(--accent-terracotta)' : 'var(--ink-secondary)' }}>
+                          {e.mdsResidualKm >= 0 ? '+' : ''}
+                          {e.mdsResidualKm.toFixed(2)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 03: Spatial Consistency & 2D Euclidean Embeddability */}
+      <section className="section-block">
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <h2 className="section-title">{t.consistencyTitle}</h2>
+              <p className="section-lead">{t.consistencyLead}</p>
+            </div>
+          </div>
+
+          <div className="two-col-grid">
+            <div>
+              {embeddability.violatedTriangles.length === 0 ? (
+                <div className="notice-banner info">{t.noViolations}</div>
+              ) : (
+                <>
+                  {embeddability.violatedTriangles.slice(0, 4).map((v) => (
+                    <TriangleDiagram
+                      key={`${v.idA}-${v.idB}-${v.idC}`}
+                      city={city}
+                      locale={locale}
+                      violation={v}
+                    />
+                  ))}
+                  <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginTop: 12 }}>
+                    {t.violationExplainer}
+                  </p>
+                </>
+              )}
+            </div>
+
+            <div style={{ borderTop: '1px solid var(--ink)', paddingTop: 18 }}>
+              <div className="eyebrow" style={{ marginBottom: 8 }}>
+                {t.embeddabilityTitle}
+              </div>
+              <p style={{ fontSize: 14, margin: '0 0 22px', color: 'var(--ink)' }}>
+                {primaryDiagText}
+              </p>
+
+              <div className="meter-row">
+                <div className="meter-head">
+                  <span>{t.factorUnderConstrained}</span>
+                  <span className="mono">{Math.round(embeddability.diagnosis.underConstrainedScore * 100)}%</span>
+                </div>
+                <div className="meter-track">
+                  <div
+                    className="meter-fill ochre"
+                    style={{ width: `${Math.round(embeddability.diagnosis.underConstrainedScore * 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="meter-row">
+                <div className="meter-head">
+                  <span>{t.factorNonEuclidean}</span>
+                  <span className="mono">{Math.round(embeddability.diagnosis.nonEuclideanScore * 100)}%</span>
+                </div>
+                <div className="meter-track">
+                  <div
+                    className="meter-fill terracotta"
+                    style={{ width: `${Math.round(embeddability.diagnosis.nonEuclideanScore * 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="meter-row">
+                <div className="meter-head">
+                  <span>{t.factorNumerical}</span>
+                  <span className="mono">{Math.round(embeddability.diagnosis.numericalErrorScore * 100)}%</span>
+                </div>
+                <div className="meter-track">
+                  <div
+                    className="meter-fill blue"
+                    style={{ width: `${Math.round(embeddability.diagnosis.numericalErrorScore * 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--rule)', fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                <div className="eyebrow" style={{ marginBottom: 8 }}>
+                  {t.gramSpectrumNote}
+                </div>
+                <div className="mono" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                  <div>2D positive share: {Math.round(embeddability.gramTop2VarianceShare * 100)}%</div>
+                  <div>Negative energy: {Math.round(embeddability.gramNegativeEnergyRatio * 100)}%</div>
+                  <div>4-cliques checked: {embeddability.observed4CliquesCount}</div>
+                  <div>Non-2D 4-cliques: {embeddability.nonEuclidean4CliqueCount}</div>
+                  <div>SMACOF restarts: {reconstruction.restarts}</div>
+                  <div>Stress spread: {reconstruction.multiStartStressSpread.toFixed(4)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 04: Personal Cognitive Report */}
+      <section className="section-block" style={{ borderBottom: 'none' }}>
+        <div className="container">
+          <div className="section-header">
+            <div>
+              <h2 className="section-title">{t.reportTitle}</h2>
+              <p className="section-lead">{t.reportLead}</p>
+            </div>
+          </div>
+
+          <div className="insight-list">
+            {report.insights.map((ins, idx) => {
+              const formatted = formatInsight(ins, city, locale);
+              return (
+                <div key={ins.id} className="insight-item">
+                  <span className="mono" style={{ fontSize: 12, color: 'var(--ink-muted)', paddingTop: 6 }}>
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <p className="insight-text">{formatted.headline}</p>
+                    <p className="insight-sub">{formatted.detail}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
