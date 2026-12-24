@@ -7,3 +7,5 @@ tsconfig.tsbuildinfo
 .DS_Store
 ._*
 *.log
+__pycache__/
+*.pyc
