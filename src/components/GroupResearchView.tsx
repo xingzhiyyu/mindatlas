@@ -5,7 +5,7 @@ import { buildDeformedMapBundle } from '../core/tps';
 import { CITIES, CITY_ORDER } from '../data/cities';
 import { getPresentMetroLines } from '../data/metroColors';
 import type { Translations } from '../i18n/translations';
-import type { CityId, CityVectorMap, GroupAggregationResult, Locale, SolverMode } from '../types';
+import type { CityId, CityVectorMap, GroupAggregationResult, Locale, MapTheme, SolverMode } from '../types';
 import { DEFAULT_CAMERA, MapCanvas, computeSharedViewportBounds, type MapCamera } from './MapCanvas';
 
 interface GroupResearchViewProps {
@@ -23,6 +23,7 @@ export function GroupResearchView({ locale, t, initialCityId }: GroupResearchVie
   const [solverMode, setSolverMode] = useState<SolverMode>('topology-basin');
   const [showMetro, setShowMetro] = useState(true);
   const [showWarpGrid, setShowWarpGrid] = useState(true);
+  const [mapTheme, setMapTheme] = useState<MapTheme>('cartographic');
   const [camera, setCamera] = useState<MapCamera>(DEFAULT_CAMERA);
   const [hoveredLandmarkId, setHoveredLandmarkId] = useState<string | null>(null);
   const [data, setData] = useState<GroupStudyApiResponse | null>(null);
@@ -108,6 +109,13 @@ export function GroupResearchView({ locale, t, initialCityId }: GroupResearchVie
               onClick={() => setAggMethod('aligned')}
             >
               {t.aggMethodAligned}
+            </button>
+            <button
+              type="button"
+              className={`toggle-pill ${mapTheme === 'cartographic' ? 'active' : ''}`}
+              onClick={() => setMapTheme(mapTheme === 'cartographic' ? 'minimal' : 'cartographic')}
+            >
+              {mapTheme === 'cartographic' ? t.themeCartographic : t.themeMinimal}
             </button>
             <button
               type="button"
@@ -199,12 +207,42 @@ export function GroupResearchView({ locale, t, initialCityId }: GroupResearchVie
                 aggMethod={aggMethod}
                 showMetro={showMetro}
                 showWarpGrid={showWarpGrid}
+                mapTheme={mapTheme}
                 camera={camera}
                 onCameraChange={setCamera}
                 hoveredLandmarkId={hoveredLandmarkId}
                 onHoverLandmark={setHoveredLandmarkId}
               />
             ))}
+          </div>
+        )}
+
+        {mapTheme === 'cartographic' && (
+          <div className="metro-legend" aria-label={t.themeCartographic}>
+            <span className="metro-legend-item">
+              <span className="map-fill-swatch" style={{ backgroundColor: '#cbe0ec', borderColor: '#6992aa' }} />
+              {t.legendWater}
+            </span>
+            <span className="metro-legend-item">
+              <span className="map-fill-swatch" style={{ backgroundColor: '#cde0c5', borderColor: '#88a484' }} />
+              {t.legendGreen}
+            </span>
+            <span className="metro-legend-item">
+              <span className="map-fill-swatch" style={{ backgroundColor: '#f1e2d3', borderColor: '#d0b094' }} />
+              {t.legendCommercial}
+            </span>
+            <span className="metro-legend-item">
+              <span className="map-fill-swatch" style={{ backgroundColor: '#ede4d2', borderColor: '#c4b498' }} />
+              {t.legendCampus}
+            </span>
+            <span className="metro-legend-item">
+              <span className="map-fill-swatch" style={{ backgroundColor: '#e6e5e0', borderColor: '#b0aea6' }} />
+              {t.legendIndustrial}
+            </span>
+            <span className="metro-legend-item">
+              <span className="metro-swatch" style={{ backgroundColor: '#d8ae68' }} />
+              {t.legendMotorway}
+            </span>
           </div>
         )}
 
@@ -233,6 +271,7 @@ interface CohortMapPanelProps {
   aggMethod: 'raw' | 'aligned';
   showMetro: boolean;
   showWarpGrid: boolean;
+  mapTheme: MapTheme;
   camera: MapCamera;
   onCameraChange: (c: MapCamera) => void;
   hoveredLandmarkId: string | null;
@@ -249,6 +288,7 @@ function CohortMapPanel({
   aggMethod,
   showMetro,
   showWarpGrid,
+  mapTheme,
   camera,
   onCameraChange,
   hoveredLandmarkId,
@@ -307,6 +347,8 @@ function CohortMapPanel({
         landmarks,
         bundle?.trueLayers ?? null,
         bundle?.smoothDeformedLayers ?? null,
+        bundle?.trueBoundary ?? null,
+        bundle?.smoothDeformedBoundary ?? null,
       ),
     [landmarks, bundle],
   );
@@ -344,6 +386,8 @@ function CohortMapPanel({
           locale={locale}
           trueLayers={bundle?.trueLayers ?? null}
           deformedLayers={bundle?.smoothDeformedLayers ?? null}
+          trueBoundary={bundle?.trueBoundary ?? null}
+          deformedBoundary={bundle?.smoothDeformedBoundary ?? null}
           trueGridLines={bundle?.trueGridLines ?? null}
           deformedGridLines={bundle?.smoothDeformedGridLines ?? null}
           showWarpGrid={showWarpGrid}
@@ -356,6 +400,7 @@ function CohortMapPanel({
           onCameraChange={onCameraChange}
           hoveredLandmarkId={hoveredLandmarkId}
           onHoverLandmark={onHoverLandmark}
+          mapTheme={mapTheme}
           showTrueGhost={true}
           showVectors={aggMethod === 'raw'}
           showUncertainty={aggMethod === 'raw'}

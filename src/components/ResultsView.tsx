@@ -18,6 +18,7 @@ import type {
   CityVectorMap,
   FullAnalysisBundle,
   Locale,
+  MapTheme,
   SolverMode,
 } from '../types';
 import {
@@ -72,6 +73,7 @@ export function ResultsView({
   const [showJacobian, setShowJacobian] = useState(false);
   const [showMetro, setShowMetro] = useState(true);
   const [showWarpGrid, setShowWarpGrid] = useState(true);
+  const [mapTheme, setMapTheme] = useState<MapTheme>('cartographic');
   const [showVectors, setShowVectors] = useState(true);
   const [showUncertainty, setShowUncertainty] = useState(true);
   const [camera, setCamera] = useState<MapCamera>(DEFAULT_CAMERA);
@@ -135,6 +137,13 @@ export function ResultsView({
       : analysis.deformedMap.smoothDeformedGridLines;
   }, [analysis, tpsVariant]);
 
+  const activeBoundary = useMemo(() => {
+    if (!analysis?.deformedMap) return null;
+    return tpsVariant === 'raw'
+      ? analysis.deformedMap.rawDeformedBoundary
+      : analysis.deformedMap.smoothDeformedBoundary;
+  }, [analysis, tpsVariant]);
+
   const activeTpsSummary = useMemo(() => {
     if (!analysis?.deformedMap) return null;
     return tpsVariant === 'raw'
@@ -150,8 +159,10 @@ export function ResultsView({
       analysis.reconstruction.landmarks,
       analysis.deformedMap?.trueLayers ?? null,
       activeDeformedLayers,
+      analysis.deformedMap?.trueBoundary ?? null,
+      activeBoundary,
     );
-  }, [analysis, activeDeformedLayers]);
+  }, [analysis, activeDeformedLayers, activeBoundary]);
 
   const presentMetroLines = useMemo(() => {
     if (!analysis?.deformedMap) return [];
@@ -448,6 +459,13 @@ export function ResultsView({
             <div className="toolbar-group">
               <button
                 type="button"
+                className={`toggle-pill ${mapTheme === 'cartographic' ? 'active' : ''}`}
+                onClick={() => setMapTheme(mapTheme === 'cartographic' ? 'minimal' : 'cartographic')}
+              >
+                {mapTheme === 'cartographic' ? t.themeCartographic : t.themeMinimal}
+              </button>
+              <button
+                type="button"
                 className={`toggle-pill ${showMetro ? 'active' : ''}`}
                 onClick={() => setShowMetro((v) => !v)}
               >
@@ -534,6 +552,8 @@ export function ResultsView({
                   locale={locale}
                   trueLayers={deformedMap?.trueLayers ?? null}
                   deformedLayers={activeDeformedLayers}
+                  trueBoundary={deformedMap?.trueBoundary ?? null}
+                  deformedBoundary={activeBoundary}
                   trueGridLines={deformedMap?.trueGridLines ?? null}
                   deformedGridLines={activeGridLines}
                   showWarpGrid={showWarpGrid}
@@ -545,6 +565,7 @@ export function ResultsView({
                   onCameraChange={setCamera}
                   hoveredLandmarkId={hoveredLandmarkId}
                   onHoverLandmark={setHoveredLandmarkId}
+                  mapTheme={mapTheme}
                   showTrueGhost={false}
                   showVectors={false}
                   showUncertainty={false}
@@ -575,6 +596,8 @@ export function ResultsView({
                 locale={locale}
                 trueLayers={deformedMap?.trueLayers ?? null}
                 deformedLayers={activeDeformedLayers}
+                trueBoundary={deformedMap?.trueBoundary ?? null}
+                deformedBoundary={activeBoundary}
                 trueGridLines={deformedMap?.trueGridLines ?? null}
                 deformedGridLines={activeGridLines}
                 showWarpGrid={showWarpGrid}
@@ -587,6 +610,7 @@ export function ResultsView({
                 onCameraChange={setCamera}
                 hoveredLandmarkId={hoveredLandmarkId}
                 onHoverLandmark={setHoveredLandmarkId}
+                mapTheme={mapTheme}
                 showTrueGhost={compareMode === 'overlay'}
                 showVectors={showVectors}
                 showUncertainty={showUncertainty}
@@ -604,6 +628,35 @@ export function ResultsView({
               </div>
             </div>
           </div>
+
+          {mapTheme === 'cartographic' && (
+            <div className="metro-legend" aria-label={t.themeCartographic}>
+              <span className="metro-legend-item">
+                <span className="map-fill-swatch" style={{ backgroundColor: '#cbe0ec', borderColor: '#6992aa' }} />
+                {t.legendWater}
+              </span>
+              <span className="metro-legend-item">
+                <span className="map-fill-swatch" style={{ backgroundColor: '#cde0c5', borderColor: '#88a484' }} />
+                {t.legendGreen}
+              </span>
+              <span className="metro-legend-item">
+                <span className="map-fill-swatch" style={{ backgroundColor: '#f1e2d3', borderColor: '#d0b094' }} />
+                {t.legendCommercial}
+              </span>
+              <span className="metro-legend-item">
+                <span className="map-fill-swatch" style={{ backgroundColor: '#ede4d2', borderColor: '#c4b498' }} />
+                {t.legendCampus}
+              </span>
+              <span className="metro-legend-item">
+                <span className="map-fill-swatch" style={{ backgroundColor: '#e6e5e0', borderColor: '#b0aea6' }} />
+                {t.legendIndustrial}
+              </span>
+              <span className="metro-legend-item">
+                <span className="metro-swatch" style={{ backgroundColor: '#d8ae68' }} />
+                {t.legendMotorway}
+              </span>
+            </div>
+          )}
 
           {showMetro && presentMetroLines.length > 0 && (
             <div className="metro-legend" aria-label={t.showMetro}>

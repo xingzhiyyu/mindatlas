@@ -80,6 +80,14 @@ export interface Translations {
   showJacobian: string;
   showMetro: string;
   showWarpGrid: string;
+  themeCartographic: string;
+  themeMinimal: string;
+  legendWater: string;
+  legendGreen: string;
+  legendCommercial: string;
+  legendCampus: string;
+  legendIndustrial: string;
+  legendMotorway: string;
   showVectors: string;
   showUncertainty: string;
   morphReal: string;
@@ -237,6 +245,14 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     showJacobian: 'Jacobian 拉伸/折叠场',
     showMetro: '彩色地铁线路',
     showWarpGrid: '空间形变网格',
+    themeCartographic: '地物着色',
+    themeMinimal: '极简线稿',
+    legendWater: '海域 / 河湖',
+    legendGreen: '公园 / 山林',
+    legendCommercial: '商业核心',
+    legendCampus: '高校文教',
+    legendIndustrial: '机场 / 工业',
+    legendMotorway: '高速 / 环路',
     showVectors: '位移矢量',
     showUncertainty: '不确定性圆环',
     morphReal: '0% 真实地理',
@@ -404,6 +420,14 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     showJacobian: 'Jacobian 拉伸/折疊場',
     showMetro: '彩色地鐵路線',
     showWarpGrid: '空間形變網格',
+    themeCartographic: '地物著色',
+    themeMinimal: '極簡線稿',
+    legendWater: '海域 / 河湖',
+    legendGreen: '公園 / 山林',
+    legendCommercial: '商業核心',
+    legendCampus: '高校文教',
+    legendIndustrial: '機場 / 工業',
+    legendMotorway: '高速 / 幹道',
     showVectors: '位移矢量',
     showUncertainty: '不確定性圓環',
     morphReal: '0% 真實地理',
@@ -575,6 +599,14 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     showJacobian: 'Jacobian Stretch / Fold',
     showMetro: 'Metro Lines',
     showWarpGrid: 'Warp Grid',
+    themeCartographic: 'Landcover Fill',
+    themeMinimal: 'Minimal Linework',
+    legendWater: 'Sea / Water',
+    legendGreen: 'Parks / Woods',
+    legendCommercial: 'Commercial',
+    legendCampus: 'Campus',
+    legendIndustrial: 'Airport / Industrial',
+    legendMotorway: 'Expressway',
     showVectors: 'Displacement Vectors',
     showUncertainty: 'Uncertainty Halos',
     morphReal: '0% Reality',
@@ -754,6 +786,14 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
     showJacobian: 'ヤコビアン伸縮・折り返し',
     showMetro: '地下鉄路線カラー',
     showWarpGrid: '変形グリッド',
+    themeCartographic: '地形カラー',
+    themeMinimal: '線画ミニマル',
+    legendWater: '海・河川',
+    legendGreen: '公園・森林',
+    legendCommercial: '商業地区',
+    legendCampus: '大学・文教',
+    legendIndustrial: '空港・工業',
+    legendMotorway: '高速道路',
     showVectors: '変位ベクトル',
     showUncertainty: '不確実性リング',
     morphReal: '0% 現実の地図',

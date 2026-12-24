@@ -234,6 +234,8 @@ export interface MapFeature {
   color?: string;
 }
 
+export type MapTheme = 'cartographic' | 'minimal';
+
 export interface CityVectorMap {
   cityId: CityId;
   bbox: [number, number, number, number];
@@ -241,7 +243,10 @@ export interface CityVectorMap {
   license: string;
   source: string;
   fetchedAt: string;
+  hasOcean?: boolean;
   layers: {
+    landPolygons?: MapFeature[];
+    landcover?: MapFeature[];
     coastlines: MapFeature[];
     rivers: MapFeature[];
     waterBodies: MapFeature[];
@@ -261,6 +266,9 @@ export interface ProjectedFeature {
 }
 
 export interface ProjectedMapLayers {
+  hasOcean?: boolean;
+  landPolygons: ProjectedFeature[];
+  landcover: ProjectedFeature[];
   coastlines: ProjectedFeature[];
   rivers: ProjectedFeature[];
   waterBodies: ProjectedFeature[];
@@ -301,6 +309,10 @@ export interface DeformedMapBundle {
   trueLayers: ProjectedMapLayers;
   rawDeformedLayers: ProjectedMapLayers;
   smoothDeformedLayers: ProjectedMapLayers;
+  /** Closed city outer sheet boundary polygon (subdivided & TPS-warped) */
+  trueBoundary: Point2D[];
+  rawDeformedBoundary: Point2D[];
+  smoothDeformedBoundary: Point2D[];
   /** D'Arcy Thompson transformation graticule lines (true vs TPS-warped) */
   trueGridLines: Point2D[][];
   rawDeformedGridLines: Point2D[][];

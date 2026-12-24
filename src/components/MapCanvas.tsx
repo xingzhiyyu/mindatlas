@@ -13,6 +13,7 @@ import type {
   CityConfig,
   EdgeResidual,
   Locale,
+  MapTheme,
   Point2D,
   ProjectedFeature,
   ProjectedMapLayers,
@@ -46,6 +47,9 @@ interface MapCanvasProps {
   locale: Locale;
   trueLayers: ProjectedMapLayers | null;
   deformedLayers: ProjectedMapLayers | null;
+  /** Optional closed outer map-sheet boundary (true & TPS-warped) for clean clipping & sheet frame */
+  trueBoundary?: Point2D[] | null;
+  deformedBoundary?: Point2D[] | null;
   /** Optional D'Arcy Thompson transformation grid lines */
   trueGridLines?: Point2D[][] | null;
   deformedGridLines?: Point2D[][] | null;
@@ -65,6 +69,8 @@ interface MapCanvasProps {
   /** Optional synchronized hovered landmark ID across side-by-side maps */
   hoveredLandmarkId?: string | null;
   onHoverLandmark?: (id: string | null) => void;
+  /** Map coloring theme: 'cartographic' (typed fills & sea/land) or 'minimal' (archival linework) */
+  mapTheme?: MapTheme;
   /** If true, draw faint true map underneath the morphed map */
   showTrueGhost?: boolean;
   /** If true, draw true -> mental displacement arrows */
@@ -95,6 +101,8 @@ export function computeSharedViewportBounds(
   landmarks: ReconstructedLandmark[],
   trueLayers: ProjectedMapLayers | null,
   deformedLayers: ProjectedMapLayers | null,
+  trueBoundary?: Point2D[] | null,
+  deformedBoundary?: Point2D[] | null,
 ): SharedViewportBounds {
   let minX = Infinity;
   let maxX = -Infinity;
@@ -116,21 +124,30 @@ export function computeSharedViewportBounds(
     }
   }
 
-  if (trueLayers) {
+  if (trueBoundary && trueBoundary.length > 0) {
+    for (const pt of trueBoundary) include(pt);
+  } else if (trueLayers) {
     for (const f of [...trueLayers.coastlines, ...trueLayers.roads.slice(0, 60)]) {
       for (const pt of f.points) include(pt);
     }
   }
 
-  if (deformedLayers && Number.isFinite(minX)) {
+  // Include reasonable deformed sheet bounds (clamped against extreme TPS edge extrapolation)
+  if (Number.isFinite(minX)) {
     const baseSpan = Math.max(8, maxX - minX, maxY - minY);
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    const limit = baseSpan * 1.45;
-    for (const lm of landmarks) {
-      if (lm.constraintLevel !== 'unobserved') {
-        if (Math.abs(lm.mentalPos.x - cx) < limit && Math.abs(lm.mentalPos.y - cy) < limit) {
-          include(lm.mentalPos);
+    const limit = baseSpan * 1.35;
+    if (deformedBoundary && deformedBoundary.length > 0) {
+      for (const pt of deformedBoundary) {
+        if (Math.abs(pt.x - cx) < limit && Math.abs(pt.y - cy) < limit) include(pt);
+      }
+    } else if (deformedLayers) {
+      for (const lm of landmarks) {
+        if (lm.constraintLevel !== 'unobserved') {
+          if (Math.abs(lm.mentalPos.x - cx) < limit && Math.abs(lm.mentalPos.y - cy) < limit) {
+            include(lm.mentalPos);
+          }
         }
       }
     }
@@ -140,8 +157,8 @@ export function computeSharedViewportBounds(
     return { minX: -12, maxX: 12, minY: -10, maxY: 10 };
   }
 
-  const padX = Math.max(2.0, (maxX - minX) * 0.12);
-  const padY = Math.max(2.0, (maxY - minY) * 0.12);
+  const padX = Math.max(1.5, (maxX - minX) * 0.08);
+  const padY = Math.max(1.5, (maxY - minY) * 0.08);
   return {
     minX: minX - padX,
     maxX: maxX + padX,
@@ -184,6 +201,8 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
     locale,
     trueLayers,
     deformedLayers,
+    trueBoundary = null,
+    deformedBoundary = null,
     trueGridLines = null,
     deformedGridLines = null,
     showWarpGrid = true,
@@ -196,6 +215,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
     onCameraChange,
     hoveredLandmarkId: controlledHoverId,
     onHoverLandmark,
+    mapTheme = 'cartographic',
     showTrueGhost = false,
     showVectors = false,
     showUncertainty = true,
@@ -360,16 +380,98 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // 1. Warm archival map paper background
-      ctx.fillStyle = '#faf8f3';
+      const isCarto = mapTheme === 'cartographic';
+      const hasOceanFill =
+        isCarto &&
+        Boolean(trueLayers?.hasOcean && (trueLayers.landPolygons?.length ?? 0) > 0);
+      const hasClosedSheet = Boolean(trueBoundary && trueBoundary.length >= 4);
+
+      const traceBoundaryPath = () => {
+        if (!trueBoundary || trueBoundary.length < 4) return;
+        ctx.beginPath();
+        for (let k = 0; k < trueBoundary.length; k++) {
+          const p0 = trueBoundary[k];
+          const p1 = deformedBoundary?.[k] ?? p0;
+          const sp = toScreen({
+            x: lerp(p0.x, p1.x, morphT),
+            y: lerp(p0.y, p1.y, morphT),
+          });
+          if (k === 0) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        }
+        ctx.closePath();
+      };
+
+      // 1. Canvas backdrop + closed warped map-sheet clip
+      const sheetBaseFill = hasOceanFill ? '#d8e5ec' : isCarto ? '#f6f2e9' : '#faf8f3';
+      ctx.fillStyle = hasClosedSheet ? '#f0ece3' : sheetBaseFill;
       ctx.fillRect(0, 0, width, height);
+
+      if (hasClosedSheet) {
+        ctx.save();
+        traceBoundaryPath();
+        ctx.fillStyle = sheetBaseFill;
+        ctx.fill();
+        ctx.clip();
+      }
+
+      const drawFeatureSet = (
+        baseFeatures: ProjectedFeature[],
+        targetFeatures: ProjectedFeature[] | null,
+        t: number,
+        style: { stroke?: string; fill?: string; lineWidth?: number; dash?: number[] },
+      ) => {
+        if (baseFeatures.length === 0) return;
+        ctx.save();
+        if (style.dash) ctx.setLineDash(style.dash);
+        if (style.stroke) ctx.strokeStyle = style.stroke;
+        if (style.fill) ctx.fillStyle = style.fill;
+        if (style.lineWidth) ctx.lineWidth = style.lineWidth;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        for (let i = 0; i < baseFeatures.length; i++) {
+          const bf = baseFeatures[i];
+          const tf = targetFeatures?.[i];
+          if (bf.points.length < 2) continue;
+
+          ctx.beginPath();
+          for (let k = 0; k < bf.points.length; k++) {
+            const p0 = bf.points[k];
+            const p1 = tf && tf.points[k] ? tf.points[k] : p0;
+            const sp = toScreen({
+              x: lerp(p0.x, p1.x, t),
+              y: lerp(p0.y, p1.y, t),
+            });
+            if (k === 0) ctx.moveTo(sp.x, sp.y);
+            else ctx.lineTo(sp.x, sp.y);
+          }
+          if (bf.closed) ctx.closePath();
+          if (style.fill && bf.closed) ctx.fill();
+          if (style.stroke) ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      // 1b. Warped Land polygons over coastal ocean (so sea is blue & islands/peninsulas are warm land!)
+      if (hasOceanFill && trueLayers) {
+        drawFeatureSet(
+          trueLayers.landPolygons,
+          deformedLayers?.landPolygons ?? null,
+          morphT,
+          { fill: '#f6f2e9' },
+        );
+      }
 
       // 2. Reference Grid: D'Arcy Thompson TPS-warped graticule OR clean km grid
       if (showWarpGrid && trueGridLines && trueGridLines.length > 0) {
         ctx.save();
-        ctx.strokeStyle =
-          morphT > 0.04 ? 'rgba(148, 138, 122, 0.30)' : 'rgba(196, 190, 178, 0.42)';
-        ctx.lineWidth = 0.75;
+        ctx.strokeStyle = hasOceanFill
+          ? 'rgba(116, 134, 146, 0.22)'
+          : morphT > 0.04
+            ? 'rgba(148, 138, 122, 0.28)'
+            : 'rgba(196, 190, 178, 0.38)';
+        ctx.lineWidth = 0.72;
         ctx.beginPath();
         for (let i = 0; i < trueGridLines.length; i++) {
           const baseLine = trueGridLines[i];
@@ -390,7 +492,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
       } else {
         const worldW = Math.max(1e-3, viewportBounds.maxX - viewportBounds.minX) / camera.zoom;
         const gridStep = worldW > 35 ? 10 : worldW > 14 ? 5 : 2;
-        ctx.strokeStyle = 'rgba(204, 198, 186, 0.38)';
+        ctx.strokeStyle = 'rgba(196, 190, 178, 0.36)';
         ctx.lineWidth = 0.7;
         const gxStart = Math.floor((viewportBounds.minX - 20) / gridStep) * gridStep;
         const gyStart = Math.floor((viewportBounds.minY - 20) / gridStep) * gridStep;
@@ -448,48 +550,10 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
         }
       }
 
-      const drawFeatureSet = (
-        baseFeatures: ProjectedFeature[],
-        targetFeatures: ProjectedFeature[] | null,
-        t: number,
-        style: { stroke?: string; fill?: string; lineWidth?: number; dash?: number[] },
-      ) => {
-        if (baseFeatures.length === 0) return;
-        ctx.save();
-        if (style.dash) ctx.setLineDash(style.dash);
-        if (style.stroke) ctx.strokeStyle = style.stroke;
-        if (style.fill) ctx.fillStyle = style.fill;
-        if (style.lineWidth) ctx.lineWidth = style.lineWidth;
-        ctx.lineJoin = 'round';
-        ctx.lineCap = 'round';
-
-        for (let i = 0; i < baseFeatures.length; i++) {
-          const bf = baseFeatures[i];
-          const tf = targetFeatures?.[i];
-          if (bf.points.length < 2) continue;
-
-          ctx.beginPath();
-          for (let k = 0; k < bf.points.length; k++) {
-            const p0 = bf.points[k];
-            const p1 = tf && tf.points[k] ? tf.points[k] : p0;
-            const sp = toScreen({
-              x: lerp(p0.x, p1.x, t),
-              y: lerp(p0.y, p1.y, t),
-            });
-            if (k === 0) ctx.moveTo(sp.x, sp.y);
-            else ctx.lineTo(sp.x, sp.y);
-          }
-          if (bf.closed) ctx.closePath();
-          if (style.fill && bf.closed) ctx.fill();
-          if (style.stroke) ctx.stroke();
-        }
-        ctx.restore();
-      };
-
       // 4. Ghost true map in overlay mode
       if (showTrueGhost && trueLayers) {
         drawFeatureSet(trueLayers.coastlines, null, 0, {
-          stroke: 'rgba(70, 106, 128, 0.24)',
+          stroke: 'rgba(70, 106, 128, 0.26)',
           lineWidth: 1.1 * zoomStroke,
           dash: [3, 3],
         });
@@ -503,59 +567,123 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
         });
       }
 
-      // 5. Refined Archival OSM Vector Layers
+      // 5. Typed Cartographic or Minimal OSM Vector Layers
       if (trueLayers) {
         const target = deformedLayers;
 
-        // Parks (botanical sage)
+        // 5a. Typed landcover polygons (forest/woods, industrial/airports, campus, commercial)
+        if (isCarto && trueLayers.landcover && trueLayers.landcover.length > 0) {
+          const landcoverStyles: Record<string, { fill: string; stroke?: string }> = {
+            forest: { fill: '#dde7d6' },
+            industrial: { fill: '#e6e5e0', stroke: 'rgba(176, 174, 166, 0.45)' },
+            campus: { fill: '#ede4d2', stroke: 'rgba(196, 180, 152, 0.45)' },
+            commercial: { fill: '#f1e2d3', stroke: 'rgba(208, 176, 148, 0.45)' },
+          };
+          for (const kind of ['forest', 'industrial', 'campus', 'commercial']) {
+            const st = landcoverStyles[kind];
+            const baseSub: ProjectedFeature[] = [];
+            const targetSub: ProjectedFeature[] = [];
+            for (let i = 0; i < trueLayers.landcover.length; i++) {
+              if (trueLayers.landcover[i].kind === kind) {
+                baseSub.push(trueLayers.landcover[i]);
+                if (target?.landcover?.[i]) targetSub.push(target.landcover[i]);
+              }
+            }
+            drawFeatureSet(baseSub, targetSub.length === baseSub.length ? targetSub : null, morphT, {
+              fill: st.fill,
+              stroke: st.stroke,
+              lineWidth: 0.55 * zoomStroke,
+            });
+          }
+        }
+
+        // 5b. Urban parks (botanical sage)
         drawFeatureSet(trueLayers.parks, target?.parks ?? null, morphT, {
-          fill: 'rgba(128, 158, 130, 0.24)',
-          stroke: 'rgba(92, 122, 100, 0.36)',
+          fill: isCarto ? '#cde0c5' : 'rgba(128, 158, 130, 0.24)',
+          stroke: isCarto ? 'rgba(104, 138, 102, 0.48)' : 'rgba(92, 122, 100, 0.36)',
           lineWidth: 0.65 * zoomStroke,
         });
 
-        // Inland water bodies (harbour wash)
+        // 5c. Inland water bodies & wide river polygons (harbour/river blue)
         drawFeatureSet(trueLayers.waterBodies, target?.waterBodies ?? null, morphT, {
-          fill: 'rgba(108, 145, 168, 0.26)',
-          stroke: 'rgba(70, 106, 128, 0.48)',
-          lineWidth: 0.8 * zoomStroke,
+          fill: isCarto ? '#cbe0ec' : 'rgba(108, 145, 168, 0.26)',
+          stroke: isCarto ? 'rgba(90, 132, 156, 0.58)' : 'rgba(70, 106, 128, 0.48)',
+          lineWidth: 0.75 * zoomStroke,
         });
 
-        // Administrative district boundaries
+        // 5d. Administrative district boundaries
         drawFeatureSet(trueLayers.districts, target?.districts ?? null, morphT, {
-          stroke: 'rgba(148, 140, 128, 0.32)',
+          stroke: isCarto ? 'rgba(136, 128, 116, 0.34)' : 'rgba(148, 140, 128, 0.32)',
           lineWidth: 0.75 * zoomStroke,
           dash: [4, 4],
         });
 
-        // Major highway network with crisp subtle casing
-        drawFeatureSet(trueLayers.roads, target?.roads ?? null, morphT, {
-          stroke: 'rgba(250, 248, 243, 0.6)',
-          lineWidth: 1.7 * zoomStroke,
-        });
-        drawFeatureSet(trueLayers.roads, target?.roads ?? null, morphT, {
-          stroke: 'rgba(136, 130, 120, 0.42)',
-          lineWidth: 0.85 * zoomStroke,
-        });
-
-        // Rivers with subtle water glow
+        // 5e. Rivers
         drawFeatureSet(trueLayers.rivers, target?.rivers ?? null, morphT, {
-          stroke: 'rgba(108, 145, 168, 0.22)',
-          lineWidth: 3.4 * zoomStroke,
+          stroke: isCarto ? 'rgba(155, 192, 212, 0.42)' : 'rgba(108, 145, 168, 0.22)',
+          lineWidth: (isCarto ? 3.8 : 3.4) * zoomStroke,
         });
         drawFeatureSet(trueLayers.rivers, target?.rivers ?? null, morphT, {
-          stroke: 'rgba(70, 106, 128, 0.76)',
-          lineWidth: 1.3 * zoomStroke,
+          stroke: isCarto ? '#74a1ba' : 'rgba(70, 106, 128, 0.76)',
+          lineWidth: (isCarto ? 1.45 : 1.3) * zoomStroke,
         });
 
-        // Coastlines with delicate harbour wash halo + sharp ink shore
+        // 5f. Road hierarchy (motorways in warm amber vs trunk/primary in light cream-graphite)
+        if (isCarto) {
+          const motorBase: ProjectedFeature[] = [];
+          const motorTarget: ProjectedFeature[] = [];
+          const otherBase: ProjectedFeature[] = [];
+          const otherTarget: ProjectedFeature[] = [];
+          for (let i = 0; i < trueLayers.roads.length; i++) {
+            const rf = trueLayers.roads[i];
+            const tf = target?.roads?.[i];
+            if (rf.kind === 'motorway') {
+              motorBase.push(rf);
+              if (tf) motorTarget.push(tf);
+            } else {
+              otherBase.push(rf);
+              if (tf) otherTarget.push(tf);
+            }
+          }
+          // Trunk / primary roads
+          drawFeatureSet(otherBase, otherTarget.length === otherBase.length ? otherTarget : null, morphT, {
+            stroke: 'rgba(180, 172, 158, 0.72)',
+            lineWidth: 1.85 * zoomStroke,
+          });
+          drawFeatureSet(otherBase, otherTarget.length === otherBase.length ? otherTarget : null, morphT, {
+            stroke: '#fbf9f4',
+            lineWidth: 0.9 * zoomStroke,
+          });
+          // Motorways / Expressways (muted archival amber)
+          drawFeatureSet(motorBase, motorTarget.length === motorBase.length ? motorTarget : null, morphT, {
+            stroke: 'rgba(182, 144, 88, 0.78)',
+            lineWidth: 2.35 * zoomStroke,
+          });
+          drawFeatureSet(motorBase, motorTarget.length === motorBase.length ? motorTarget : null, morphT, {
+            stroke: '#e6c68e',
+            lineWidth: 1.25 * zoomStroke,
+          });
+        } else {
+          drawFeatureSet(trueLayers.roads, target?.roads ?? null, morphT, {
+            stroke: 'rgba(250, 248, 243, 0.6)',
+            lineWidth: 1.7 * zoomStroke,
+          });
+          drawFeatureSet(trueLayers.roads, target?.roads ?? null, morphT, {
+            stroke: 'rgba(136, 130, 120, 0.42)',
+            lineWidth: 0.85 * zoomStroke,
+          });
+        }
+
+        // 5g. Coastlines (sharp shore ink)
+        if (!hasOceanFill) {
+          drawFeatureSet(trueLayers.coastlines, target?.coastlines ?? null, morphT, {
+            stroke: 'rgba(108, 145, 168, 0.24)',
+            lineWidth: 4.4 * zoomStroke,
+          });
+        }
         drawFeatureSet(trueLayers.coastlines, target?.coastlines ?? null, morphT, {
-          stroke: 'rgba(108, 145, 168, 0.24)',
-          lineWidth: 4.4 * zoomStroke,
-        });
-        drawFeatureSet(trueLayers.coastlines, target?.coastlines ?? null, morphT, {
-          stroke: '#44687e',
-          lineWidth: 1.55 * zoomStroke,
+          stroke: isCarto ? '#5a839b' : '#44687e',
+          lineWidth: (isCarto ? 1.35 : 1.55) * zoomStroke,
         });
 
         // Official color-coded Metro / Subway overlay
@@ -634,6 +762,17 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
             dash: [2, 3],
           });
         }
+      }
+
+      // Close the warped map-sheet clip and stroke its clean outer drafting border
+      if (hasClosedSheet) {
+        ctx.restore();
+        ctx.save();
+        traceBoundaryPath();
+        ctx.strokeStyle = isCarto ? 'rgba(92, 114, 128, 0.55)' : 'rgba(148, 140, 128, 0.55)';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        ctx.restore();
       }
 
       // 6. Group aligned-individual ellipses
@@ -971,6 +1110,8 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
     locale,
     trueLayers,
     deformedLayers,
+    trueBoundary,
+    deformedBoundary,
     trueGridLines,
     deformedGridLines,
     showWarpGrid,
@@ -981,6 +1122,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
     viewportBounds,
     camera,
     hoveredId,
+    mapTheme,
     showTrueGhost,
     showVectors,
     showUncertainty,

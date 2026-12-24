@@ -856,6 +856,14 @@ a:hover {
   display: inline-block;
 }
 
+.map-fill-swatch {
+  width: 12px;
+  height: 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 1px;
+  display: inline-block;
+}
+
 /* Diagnostics & Tables */
 .two-col-grid {
   display: grid;

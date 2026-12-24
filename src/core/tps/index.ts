@@ -260,6 +260,9 @@ export function projectVectorMap(
     });
 
   return {
+    hasOcean: Boolean(vectorMap.hasOcean && (vectorMap.layers.landPolygons?.length ?? 0) > 0),
+    landPolygons: projectLayer(vectorMap.layers.landPolygons ?? [], maxSegmentKm * 1.1),
+    landcover: projectLayer(vectorMap.layers.landcover ?? [], maxSegmentKm * 1.4),
     coastlines: projectLayer(vectorMap.layers.coastlines, maxSegmentKm),
     rivers: projectLayer(vectorMap.layers.rivers, maxSegmentKm),
     waterBodies: projectLayer(vectorMap.layers.waterBodies, maxSegmentKm * 1.2),
@@ -284,6 +287,9 @@ export function deformMapLayers(
     }));
 
   return {
+    hasOcean: layers.hasOcean,
+    landPolygons: warpLayer(layers.landPolygons),
+    landcover: warpLayer(layers.landcover),
     coastlines: warpLayer(layers.coastlines),
     rivers: warpLayer(layers.rivers),
     waterBodies: warpLayer(layers.waterBodies),
@@ -379,6 +385,25 @@ export function buildDeformedMapBundle(
   const ne = projection.project(n, e);
   const bounds = { minX: sw.x, maxX: ne.x, minY: sw.y, maxY: ne.y };
 
+  // Build finely subdivided closed outer map-sheet boundary polygon so the entire
+  // city frame closes cleanly and warps continuously with TPS.
+  const bSteps = 40;
+  const trueBoundary: Point2D[] = [];
+  for (let k = 0; k < bSteps; k++) {
+    trueBoundary.push({ x: bounds.minX + ((bounds.maxX - bounds.minX) * k) / bSteps, y: bounds.minY });
+  }
+  for (let k = 0; k < bSteps; k++) {
+    trueBoundary.push({ x: bounds.maxX, y: bounds.minY + ((bounds.maxY - bounds.minY) * k) / bSteps });
+  }
+  for (let k = 0; k < bSteps; k++) {
+    trueBoundary.push({ x: bounds.maxX - ((bounds.maxX - bounds.minX) * k) / bSteps, y: bounds.maxY });
+  }
+  for (let k = 0; k <= bSteps; k++) {
+    trueBoundary.push({ x: bounds.minX, y: bounds.maxY - ((bounds.maxY - bounds.minY) * k) / bSteps });
+  }
+  const rawDeformedBoundary = trueBoundary.map((pt) => rawTps.transform(pt));
+  const smoothDeformedBoundary = trueBoundary.map((pt) => smoothTps.transform(pt));
+
   // Build D'Arcy Thompson transformation grid (subdivided regular km mesh)
   const span = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY);
   const gridStepKm = span > 34 ? 4 : 2.5;
@@ -428,6 +453,9 @@ export function buildDeformedMapBundle(
     trueLayers,
     rawDeformedLayers,
     smoothDeformedLayers,
+    trueBoundary,
+    rawDeformedBoundary,
+    smoothDeformedBoundary,
     trueGridLines,
     rawDeformedGridLines,
     smoothDeformedGridLines,
