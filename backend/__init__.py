@@ -1,0 +1,1 @@
+"""MindAtlas FastAPI backend package."""

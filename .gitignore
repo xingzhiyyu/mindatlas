@@ -11,3 +11,5 @@ __pycache__/
 *.pyc
 scripts/.osm_cache/
 backups/
+.venv/
+.pytest_cache/

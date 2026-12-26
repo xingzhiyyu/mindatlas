@@ -10,21 +10,24 @@ An interactive cognitive cartography web application and research platform that 
 
 ### Prerequisites
 
-- **Node.js ≥ 22.13** (uses built-in `node:sqlite`, zero native C++ build steps)
-- **npm ≥ 10**
-- Optional: **Python 3** (only needed if re-fetching OpenStreetMap vector layers via `npm run fetch:osm`)
+- **Python ≥ 3.11** (FastAPI + Uvicorn + NumPy backend, uses built-in `sqlite3`)
+- **Node.js ≥ 20** & **npm ≥ 10** (React + TypeScript + Vite frontend build)
 
 ### Installation & Running Locally
 
 ```bash
-# 1. Install dependencies
+# 1. Install frontend dependencies
 npm install
 
-# 2. Run both the SQLite Express API (port 3001) and Vite frontend (port 5173)
+# 2. Create Python virtual environment & install FastAPI backend dependencies
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt
+
+# 3. Run both the FastAPI SQLite API (port 3001) and Vite frontend (port 5173)
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+Open [http://localhost:5173](http://localhost:5173) (Interactive FastAPI Swagger docs at [http://localhost:3001/docs](http://localhost:3001/docs)).
 
 ### Production Build & Start
 
@@ -33,12 +36,16 @@ npm run build
 npm start
 ```
 
-The production Express server serves both `/api/*` and the built static bundle from `dist/` on `http://localhost:3001` (configurable via `PORT`).
+The production FastAPI/Uvicorn server serves `/api/*`, interactive OpenAPI docs (`/docs`), and the built static bundle from `dist/` on `http://localhost:3001`.
 
 ### Running Unit Tests
 
 ```bash
+# Frontend & core mathematical algorithms (Vitest)
 npm test
+
+# FastAPI backend API, rate limiter & NumPy group reconstruction (pytest)
+npm run test:backend
 ```
 
 Vitest executes unit tests across projection, weighted Metric MDS + rigid Procrustes (including the required Hong Kong non-metric case study), Thin Plate Spline + analytic Jacobian folding detection, spatial consistency & Cayley–Menger embeddability, adaptive questioning, group aggregation, and SQLite persistence.
@@ -69,14 +76,19 @@ src/
   workers/            # Web Worker + React hook
   components/         # Editorial cartographic UI (Canvas/D3/SVG, responsive desktop & mobile)
   i18n/               # Simplified Chinese, Traditional Chinese, English, Japanese
-server/
-  db.ts               # SQLite schema & anonymous session storage (node:sqlite)
-  index.ts            # Lightweight Express API
+backend/
+  main.py             # FastAPI app (/api/health, /api/sessions, /api/group/{city_id}, /docs, static dist/)
+  db.py               # Python sqlite3 schema & anonymous session storage (data/mindatlas.sqlite)
+  schemas.py          # Pydantic v2 request/response validation schemas
+  rate_limit.py       # Sliding-window IP rate limiter
+  cities.json         # Verified 8-city landmark metadata synced from src/data/cities.ts
+  requirements.txt    # FastAPI, Uvicorn, Pydantic, NumPy, pytest, httpx
+  core/               # Pure-Python/NumPy Metric MDS, rigid Procrustes, and group aggregation
 scripts/
-  fetch_osm_maps.py   # OpenStreetMap Overpass API vector extractor with RDP simplification
-  fetch_osm_metro.py  # Continuous stitched OSM subway route relation extractor
-public/maps/          # Bundled real OpenStreetMap GeoJSON layers + colored metro lines (ODbL 1.0)
-tests/                # Vitest unit test suite
+  fetch_osm_admin_full.py # Full closed municipal/prefectural OSM administrative boundary & vector builder
+  backup_sqlite.py    # Online SQLite daily backup helper (retains 30 days)
+public/maps/          # Bundled real OpenStreetMap full-city vector layers + colored metro lines (ODbL 1.0)
+tests/                # Vitest (frontend/core) + pytest (FastAPI backend) test suites
 ```
 
 ---

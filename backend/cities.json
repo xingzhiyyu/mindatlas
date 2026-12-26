@@ -1,0 +1,2545 @@
+{
+  "hong-kong": {
+    "id": "hong-kong",
+    "name": {
+      "zh-CN": "香港",
+      "zh-HK": "香港",
+      "en": "Hong Kong",
+      "ja": "香港"
+    },
+    "subtitle": {
+      "zh-CN": "维多利亚港两侧的岛屿、半岛与新界山谷",
+      "zh-HK": "維多利亞港兩側的島嶼、半島與新界山谷",
+      "en": "Island, peninsula, and mountains across Victoria Harbour",
+      "ja": "ビクトリア・ハーバーを挟む島・半島と新界の山々"
+    },
+    "center": {
+      "lat": 22.305,
+      "lng": 114.172
+    },
+    "bbox": [
+      22.195,
+      113.89,
+      22.46,
+      114.31
+    ],
+    "defaultQuestionTarget": 32,
+    "minQuestionTarget": 15,
+    "barrier": {
+      "id": "victoria-harbour",
+      "name": {
+        "zh-CN": "维多利亚港",
+        "zh-HK": "維多利亞港",
+        "en": "Victoria Harbour",
+        "ja": "ビクトリア・ハーバー"
+      },
+      "sideA": [
+        "hk-island"
+      ],
+      "sideB": [
+        "kowloon",
+        "new-territories"
+      ]
+    },
+    "landmarks": [
+      {
+        "id": "central",
+        "name": {
+          "zh-CN": "中环",
+          "zh-HK": "中環",
+          "en": "Central",
+          "ja": "中環（セントラル）"
+        },
+        "lat": 22.2819,
+        "lng": 114.1583,
+        "region": "hk-island",
+        "barrierSide": "hk-island",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "tsim-sha-tsui",
+        "name": {
+          "zh-CN": "尖沙咀",
+          "zh-HK": "尖沙咀",
+          "en": "Tsim Sha Tsui",
+          "ja": "尖沙咀"
+        },
+        "lat": 22.2988,
+        "lng": 114.1722,
+        "region": "kowloon",
+        "barrierSide": "kowloon",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "mong-kok",
+        "name": {
+          "zh-CN": "旺角",
+          "zh-HK": "旺角",
+          "en": "Mong Kok",
+          "ja": "旺角（モンコック）"
+        },
+        "lat": 22.3193,
+        "lng": 114.1694,
+        "region": "kowloon",
+        "barrierSide": "kowloon",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "causeway-bay",
+        "name": {
+          "zh-CN": "铜锣湾",
+          "zh-HK": "銅鑼灣",
+          "en": "Causeway Bay",
+          "ja": "銅鑼湾"
+        },
+        "lat": 22.28,
+        "lng": 114.185,
+        "region": "hk-island",
+        "barrierSide": "hk-island",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "taikoo",
+        "name": {
+          "zh-CN": "太古",
+          "zh-HK": "太古",
+          "en": "Taikoo",
+          "ja": "太古"
+        },
+        "lat": 22.2848,
+        "lng": 114.2165,
+        "region": "hk-island",
+        "barrierSide": "hk-island",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "the-peak",
+        "name": {
+          "zh-CN": "太平山顶",
+          "zh-HK": "太平山頂",
+          "en": "Victoria Peak",
+          "ja": "ビクトリア・ピーク"
+        },
+        "lat": 22.2711,
+        "lng": 114.1497,
+        "region": "hk-island",
+        "barrierSide": "hk-island",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "west-kowloon",
+        "name": {
+          "zh-CN": "西九龙",
+          "zh-HK": "西九龍",
+          "en": "West Kowloon",
+          "ja": "西九龍"
+        },
+        "lat": 22.3035,
+        "lng": 114.1649,
+        "region": "kowloon",
+        "barrierSide": "kowloon",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "hung-hom",
+        "name": {
+          "zh-CN": "红磡",
+          "zh-HK": "紅磡",
+          "en": "Hung Hom",
+          "ja": "紅磡（ホンハム）"
+        },
+        "lat": 22.3033,
+        "lng": 114.1817,
+        "region": "kowloon",
+        "barrierSide": "kowloon",
+        "zone": "core",
+        "prominence": 8
+      },
+      {
+        "id": "kwun-tong",
+        "name": {
+          "zh-CN": "观塘",
+          "zh-HK": "觀塘",
+          "en": "Kwun Tong",
+          "ja": "観塘"
+        },
+        "lat": 22.3122,
+        "lng": 114.2264,
+        "region": "kowloon",
+        "barrierSide": "kowloon",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "kennedy-town",
+        "name": {
+          "zh-CN": "坚尼地城",
+          "zh-HK": "堅尼地城",
+          "en": "Kennedy Town",
+          "ja": "ケネディタウン"
+        },
+        "lat": 22.2814,
+        "lng": 114.1286,
+        "region": "hk-island",
+        "barrierSide": "hk-island",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "sha-tin",
+        "name": {
+          "zh-CN": "沙田",
+          "zh-HK": "沙田",
+          "en": "Sha Tin",
+          "ja": "沙田（シャティン）"
+        },
+        "lat": 22.3822,
+        "lng": 114.1878,
+        "region": "new-territories",
+        "barrierSide": "new-territories",
+        "zone": "outer",
+        "prominence": 9
+      },
+      {
+        "id": "mei-foo",
+        "name": {
+          "zh-CN": "美孚",
+          "zh-HK": "美孚",
+          "en": "Mei Foo",
+          "ja": "美孚"
+        },
+        "lat": 22.3375,
+        "lng": 114.1375,
+        "region": "kowloon",
+        "barrierSide": "kowloon",
+        "zone": "inner",
+        "prominence": 7
+      },
+      {
+        "id": "tsuen-wan",
+        "name": {
+          "zh-CN": "荃湾",
+          "zh-HK": "荃灣",
+          "en": "Tsuen Wan",
+          "ja": "荃湾"
+        },
+        "lat": 22.3736,
+        "lng": 114.1178,
+        "region": "new-territories",
+        "barrierSide": "new-territories",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "tseung-kwan-o",
+        "name": {
+          "zh-CN": "将军澳",
+          "zh-HK": "將軍澳",
+          "en": "Tseung Kwan O",
+          "ja": "将軍澳"
+        },
+        "lat": 22.3075,
+        "lng": 114.26,
+        "region": "new-territories",
+        "barrierSide": "new-territories",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "chai-wan",
+        "name": {
+          "zh-CN": "柴湾",
+          "zh-HK": "柴灣",
+          "en": "Chai Wan",
+          "ja": "柴湾"
+        },
+        "lat": 22.2644,
+        "lng": 114.2367,
+        "region": "hk-island",
+        "barrierSide": "hk-island",
+        "zone": "outer",
+        "prominence": 7
+      },
+      {
+        "id": "aberdeen",
+        "name": {
+          "zh-CN": "香港仔",
+          "zh-HK": "香港仔",
+          "en": "Aberdeen",
+          "ja": "アバディーン"
+        },
+        "lat": 22.2478,
+        "lng": 114.1544,
+        "region": "hk-island",
+        "barrierSide": "hk-island",
+        "zone": "outer",
+        "prominence": 7
+      },
+      {
+        "id": "stanley",
+        "name": {
+          "zh-CN": "赤柱",
+          "zh-HK": "赤柱",
+          "en": "Stanley",
+          "ja": "スタンレー"
+        },
+        "lat": 22.219,
+        "lng": 114.2125,
+        "region": "hk-island",
+        "barrierSide": "hk-island",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "tung-chung",
+        "name": {
+          "zh-CN": "东涌",
+          "zh-HK": "東涌",
+          "en": "Tung Chung",
+          "ja": "東涌（トンチョン）"
+        },
+        "lat": 22.2892,
+        "lng": 113.9411,
+        "region": "lantau",
+        "barrierSide": "new-territories",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "sai-kung",
+        "name": {
+          "zh-CN": "西贡",
+          "zh-HK": "西貢",
+          "en": "Sai Kung",
+          "ja": "西貢（サイクン）"
+        },
+        "lat": 22.3817,
+        "lng": 114.2733,
+        "region": "new-territories",
+        "barrierSide": "new-territories",
+        "zone": "outer",
+        "prominence": 7
+      },
+      {
+        "id": "tai-po",
+        "name": {
+          "zh-CN": "大埔",
+          "zh-HK": "大埔",
+          "en": "Tai Po",
+          "ja": "大埔"
+        },
+        "lat": 22.4444,
+        "lng": 114.1694,
+        "region": "new-territories",
+        "barrierSide": "new-territories",
+        "zone": "outer",
+        "prominence": 7
+      }
+    ]
+  },
+  "beijing": {
+    "id": "beijing",
+    "name": {
+      "zh-CN": "北京",
+      "zh-HK": "北京",
+      "en": "Beijing",
+      "ja": "北京"
+    },
+    "subtitle": {
+      "zh-CN": "中轴线与层层环路展开的平原尺度",
+      "zh-HK": "中軸線與層層環路展開的平原尺度",
+      "en": "Concentric ring roads along a monumental central axis",
+      "ja": "中軸線と環状道路が広がる広大な都市空間"
+    },
+    "center": {
+      "lat": 39.92,
+      "lng": 116.405
+    },
+    "bbox": [
+      39.77,
+      116.18,
+      40.08,
+      116.64
+    ],
+    "defaultQuestionTarget": 30,
+    "minQuestionTarget": 15,
+    "barrier": {
+      "id": "changan-axis",
+      "name": {
+        "zh-CN": "长安街南北",
+        "zh-HK": "長安街南北",
+        "en": "Chang'an Avenue (North–South)",
+        "ja": "長安街（南北）"
+      },
+      "sideA": [
+        "north"
+      ],
+      "sideB": [
+        "south"
+      ]
+    },
+    "landmarks": [
+      {
+        "id": "tiananmen",
+        "name": {
+          "zh-CN": "天安门",
+          "zh-HK": "天安門",
+          "en": "Tiananmen",
+          "ja": "天安門"
+        },
+        "lat": 39.9087,
+        "lng": 116.3975,
+        "region": "dongcheng",
+        "barrierSide": "north",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "guomao",
+        "name": {
+          "zh-CN": "国贸",
+          "zh-HK": "國貿",
+          "en": "Guomao CBD",
+          "ja": "国貿"
+        },
+        "lat": 39.9088,
+        "lng": 116.4619,
+        "region": "chaoyang",
+        "barrierSide": "north",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "sanlitun",
+        "name": {
+          "zh-CN": "三里屯",
+          "zh-HK": "三里屯",
+          "en": "Sanlitun",
+          "ja": "三里屯"
+        },
+        "lat": 39.9369,
+        "lng": 116.4547,
+        "region": "chaoyang",
+        "barrierSide": "north",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "xidan",
+        "name": {
+          "zh-CN": "西单",
+          "zh-HK": "西單",
+          "en": "Xidan",
+          "ja": "西単"
+        },
+        "lat": 39.9133,
+        "lng": 116.3742,
+        "region": "xicheng",
+        "barrierSide": "north",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "wangfujing",
+        "name": {
+          "zh-CN": "王府井",
+          "zh-HK": "王府井",
+          "en": "Wangfujing",
+          "ja": "王府井"
+        },
+        "lat": 39.914,
+        "lng": 116.4107,
+        "region": "dongcheng",
+        "barrierSide": "north",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "zhongguancun",
+        "name": {
+          "zh-CN": "中关村",
+          "zh-HK": "中關村",
+          "en": "Zhongguancun",
+          "ja": "中関村"
+        },
+        "lat": 39.9834,
+        "lng": 116.3168,
+        "region": "haidian",
+        "barrierSide": "north",
+        "zone": "inner",
+        "prominence": 10
+      },
+      {
+        "id": "wudaokou",
+        "name": {
+          "zh-CN": "五道口",
+          "zh-HK": "五道口",
+          "en": "Wudaokou",
+          "ja": "五道口"
+        },
+        "lat": 39.9927,
+        "lng": 116.3378,
+        "region": "haidian",
+        "barrierSide": "north",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "summer-palace",
+        "name": {
+          "zh-CN": "颐和园",
+          "zh-HK": "頤和園",
+          "en": "Summer Palace",
+          "ja": "頤和園"
+        },
+        "lat": 39.9999,
+        "lng": 116.2755,
+        "region": "haidian",
+        "barrierSide": "north",
+        "zone": "outer",
+        "prominence": 9
+      },
+      {
+        "id": "olympic-park",
+        "name": {
+          "zh-CN": "鸟巢",
+          "zh-HK": "鳥巢",
+          "en": "Olympic Park",
+          "ja": "オリンピック公園"
+        },
+        "lat": 39.9929,
+        "lng": 116.3965,
+        "region": "chaoyang",
+        "barrierSide": "north",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "wangjing",
+        "name": {
+          "zh-CN": "望京",
+          "zh-HK": "望京",
+          "en": "Wangjing",
+          "ja": "望京"
+        },
+        "lat": 39.9985,
+        "lng": 116.47,
+        "region": "chaoyang",
+        "barrierSide": "north",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "temple-of-heaven",
+        "name": {
+          "zh-CN": "天坛",
+          "zh-HK": "天壇",
+          "en": "Temple of Heaven",
+          "ja": "天壇"
+        },
+        "lat": 39.8822,
+        "lng": 116.4066,
+        "region": "dongcheng",
+        "barrierSide": "south",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "beijing-south",
+        "name": {
+          "zh-CN": "北京南站",
+          "zh-HK": "北京南站",
+          "en": "Beijing South Stn",
+          "ja": "北京南駅"
+        },
+        "lat": 39.8651,
+        "lng": 116.3788,
+        "region": "fengtai",
+        "barrierSide": "south",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "beijing-west",
+        "name": {
+          "zh-CN": "北京西站",
+          "zh-HK": "北京西站",
+          "en": "Beijing West Stn",
+          "ja": "北京西駅"
+        },
+        "lat": 39.8949,
+        "lng": 116.3214,
+        "region": "fengtai",
+        "barrierSide": "south",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "shichahai",
+        "name": {
+          "zh-CN": "什刹海",
+          "zh-HK": "什剎海",
+          "en": "Shichahai",
+          "ja": "什刹海"
+        },
+        "lat": 39.9403,
+        "lng": 116.3845,
+        "region": "xicheng",
+        "barrierSide": "north",
+        "zone": "core",
+        "prominence": 8
+      },
+      {
+        "id": "798-art",
+        "name": {
+          "zh-CN": "798艺术区",
+          "zh-HK": "798藝術區",
+          "en": "798 Art District",
+          "ja": "798芸術区"
+        },
+        "lat": 39.9841,
+        "lng": 116.4952,
+        "region": "chaoyang",
+        "barrierSide": "north",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "wukesong",
+        "name": {
+          "zh-CN": "五棵松",
+          "zh-HK": "五棵松",
+          "en": "Wukesong",
+          "ja": "五棵松"
+        },
+        "lat": 39.9078,
+        "lng": 116.274,
+        "region": "haidian",
+        "barrierSide": "south",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "yizhuang",
+        "name": {
+          "zh-CN": "亦庄",
+          "zh-HK": "亦莊",
+          "en": "Yizhuang",
+          "ja": "亦荘"
+        },
+        "lat": 39.7955,
+        "lng": 116.5067,
+        "region": "daxing",
+        "barrierSide": "south",
+        "zone": "outer",
+        "prominence": 7
+      },
+      {
+        "id": "tongzhou",
+        "name": {
+          "zh-CN": "通州北苑",
+          "zh-HK": "通州北苑",
+          "en": "Tongzhou Beiyuan",
+          "ja": "通州北苑"
+        },
+        "lat": 39.9037,
+        "lng": 116.6186,
+        "region": "tongzhou",
+        "barrierSide": "south",
+        "zone": "outer",
+        "prominence": 7
+      }
+    ]
+  },
+  "shanghai": {
+    "id": "shanghai",
+    "name": {
+      "zh-CN": "上海",
+      "zh-HK": "上海",
+      "en": "Shanghai",
+      "ja": "上海"
+    },
+    "subtitle": {
+      "zh-CN": "黄浦江分隔的浦西老城与浦东新区",
+      "zh-HK": "黃浦江分隔的浦西老城與浦東新區",
+      "en": "Puxi and Pudong divided by the Huangpu River",
+      "ja": "黄浦江が隔てる浦西と浦東"
+    },
+    "center": {
+      "lat": 31.225,
+      "lng": 121.48
+    },
+    "bbox": [
+      31.06,
+      121.28,
+      31.38,
+      121.74
+    ],
+    "defaultQuestionTarget": 30,
+    "minQuestionTarget": 15,
+    "barrier": {
+      "id": "huangpu-river",
+      "name": {
+        "zh-CN": "黄浦江",
+        "zh-HK": "黃浦江",
+        "en": "Huangpu River",
+        "ja": "黄浦江"
+      },
+      "sideA": [
+        "puxi"
+      ],
+      "sideB": [
+        "pudong"
+      ]
+    },
+    "landmarks": [
+      {
+        "id": "peoples-square",
+        "name": {
+          "zh-CN": "人民广场",
+          "zh-HK": "人民廣場",
+          "en": "People's Square",
+          "ja": "人民広場"
+        },
+        "lat": 31.2328,
+        "lng": 121.4756,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "the-bund",
+        "name": {
+          "zh-CN": "外滩",
+          "zh-HK": "外灘",
+          "en": "The Bund",
+          "ja": "外灘（バンド）"
+        },
+        "lat": 31.2397,
+        "lng": 121.4906,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "lujiazui",
+        "name": {
+          "zh-CN": "陆家嘴",
+          "zh-HK": "陸家嘴",
+          "en": "Lujiazui",
+          "ja": "陸家嘴"
+        },
+        "lat": 31.2397,
+        "lng": 121.4998,
+        "region": "pudong",
+        "barrierSide": "pudong",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "jingan-temple",
+        "name": {
+          "zh-CN": "静安寺",
+          "zh-HK": "靜安寺",
+          "en": "Jing'an Temple",
+          "ja": "静安寺"
+        },
+        "lat": 31.2244,
+        "lng": 121.4458,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "xujiahui",
+        "name": {
+          "zh-CN": "徐家汇",
+          "zh-HK": "徐家匯",
+          "en": "Xujiahui",
+          "ja": "徐家匯"
+        },
+        "lat": 31.195,
+        "lng": 121.4367,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "xintiandi",
+        "name": {
+          "zh-CN": "新天地",
+          "zh-HK": "新天地",
+          "en": "Xintiandi",
+          "ja": "新天地"
+        },
+        "lat": 31.2211,
+        "lng": 121.4747,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "century-park",
+        "name": {
+          "zh-CN": "世纪公园",
+          "zh-HK": "世紀公園",
+          "en": "Century Park",
+          "ja": "世紀公園"
+        },
+        "lat": 31.2156,
+        "lng": 121.5528,
+        "region": "pudong",
+        "barrierSide": "pudong",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "zhangjiang",
+        "name": {
+          "zh-CN": "张江高科",
+          "zh-HK": "張江高科",
+          "en": "Zhangjiang",
+          "ja": "張江"
+        },
+        "lat": 31.2017,
+        "lng": 121.5878,
+        "region": "pudong",
+        "barrierSide": "pudong",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "zhongshan-park",
+        "name": {
+          "zh-CN": "中山公园",
+          "zh-HK": "中山公園",
+          "en": "Zhongshan Park",
+          "ja": "中山公園"
+        },
+        "lat": 31.2181,
+        "lng": 121.4158,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "wujiaochang",
+        "name": {
+          "zh-CN": "五角场",
+          "zh-HK": "五角場",
+          "en": "Wujiaochang",
+          "ja": "五角場"
+        },
+        "lat": 31.3006,
+        "lng": 121.5144,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "hongqiao-hub",
+        "name": {
+          "zh-CN": "虹桥枢纽",
+          "zh-HK": "虹橋樞紐",
+          "en": "Hongqiao Hub",
+          "ja": "虹橋駅"
+        },
+        "lat": 31.1942,
+        "lng": 121.3203,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "outer",
+        "prominence": 9
+      },
+      {
+        "id": "expo-park",
+        "name": {
+          "zh-CN": "世博园",
+          "zh-HK": "世博園",
+          "en": "Expo Park",
+          "ja": "万博公園"
+        },
+        "lat": 31.1853,
+        "lng": 121.4936,
+        "region": "pudong",
+        "barrierSide": "pudong",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "qibao",
+        "name": {
+          "zh-CN": "七宝",
+          "zh-HK": "七寶",
+          "en": "Qibao",
+          "ja": "七宝"
+        },
+        "lat": 31.1553,
+        "lng": 121.3506,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "outer",
+        "prominence": 7
+      },
+      {
+        "id": "jinqiao",
+        "name": {
+          "zh-CN": "金桥",
+          "zh-HK": "金橋",
+          "en": "Jinqiao",
+          "ja": "金橋"
+        },
+        "lat": 31.2583,
+        "lng": 121.5944,
+        "region": "pudong",
+        "barrierSide": "pudong",
+        "zone": "outer",
+        "prominence": 7
+      },
+      {
+        "id": "north-bund",
+        "name": {
+          "zh-CN": "北外滩",
+          "zh-HK": "北外灘",
+          "en": "North Bund",
+          "ja": "北外灘"
+        },
+        "lat": 31.2506,
+        "lng": 121.4992,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "core",
+        "prominence": 8
+      },
+      {
+        "id": "shanghai-south",
+        "name": {
+          "zh-CN": "上海南站",
+          "zh-HK": "上海南站",
+          "en": "Shanghai South Stn",
+          "ja": "上海南駅"
+        },
+        "lat": 31.1544,
+        "lng": 121.4297,
+        "region": "puxi",
+        "barrierSide": "puxi",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "longyang-road",
+        "name": {
+          "zh-CN": "龙阳路",
+          "zh-HK": "龍陽路",
+          "en": "Longyang Rd",
+          "ja": "龍陽路"
+        },
+        "lat": 31.2036,
+        "lng": 121.5578,
+        "region": "pudong",
+        "barrierSide": "pudong",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "qiantan",
+        "name": {
+          "zh-CN": "前滩",
+          "zh-HK": "前灘",
+          "en": "Qiantan",
+          "ja": "前灘"
+        },
+        "lat": 31.1536,
+        "lng": 121.4783,
+        "region": "pudong",
+        "barrierSide": "pudong",
+        "zone": "outer",
+        "prominence": 7
+      }
+    ]
+  },
+  "tokyo": {
+    "id": "tokyo",
+    "name": {
+      "zh-CN": "东京",
+      "zh-HK": "東京",
+      "en": "Tokyo",
+      "ja": "東京"
+    },
+    "subtitle": {
+      "zh-CN": "山手线环绕的多核心铁路都市与东京湾",
+      "zh-HK": "山手線環繞的多核心鐵路都市與東京灣",
+      "en": "Polycentric rail hubs around the Yamanote Loop and Tokyo Bay",
+      "ja": "山手線と東京湾が織りなす多核都市圏"
+    },
+    "center": {
+      "lat": 35.68,
+      "lng": 139.745
+    },
+    "bbox": [
+      35.535,
+      139.56,
+      35.805,
+      139.92
+    ],
+    "defaultQuestionTarget": 30,
+    "minQuestionTarget": 15,
+    "barrier": {
+      "id": "sumida-bay",
+      "name": {
+        "zh-CN": "隅田川与东京湾",
+        "zh-HK": "隅田川與東京灣",
+        "en": "Sumida River & Tokyo Bay",
+        "ja": "隅田川・東京湾"
+      },
+      "sideA": [
+        "mainland"
+      ],
+      "sideB": [
+        "bay-east"
+      ]
+    },
+    "landmarks": [
+      {
+        "id": "tokyo-station",
+        "name": {
+          "zh-CN": "东京站",
+          "zh-HK": "東京站",
+          "en": "Tokyo Station",
+          "ja": "東京駅"
+        },
+        "lat": 35.6812,
+        "lng": 139.7671,
+        "region": "east-core",
+        "barrierSide": "mainland",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "shinjuku",
+        "name": {
+          "zh-CN": "新宿",
+          "zh-HK": "新宿",
+          "en": "Shinjuku",
+          "ja": "新宿"
+        },
+        "lat": 35.6896,
+        "lng": 139.7006,
+        "region": "west-core",
+        "barrierSide": "mainland",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "shibuya",
+        "name": {
+          "zh-CN": "涩谷",
+          "zh-HK": "澀谷",
+          "en": "Shibuya",
+          "ja": "渋谷"
+        },
+        "lat": 35.658,
+        "lng": 139.7016,
+        "region": "west-core",
+        "barrierSide": "mainland",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "ginza",
+        "name": {
+          "zh-CN": "银座",
+          "zh-HK": "銀座",
+          "en": "Ginza",
+          "ja": "銀座"
+        },
+        "lat": 35.6717,
+        "lng": 139.765,
+        "region": "east-core",
+        "barrierSide": "mainland",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "roppongi",
+        "name": {
+          "zh-CN": "六本木",
+          "zh-HK": "六本木",
+          "en": "Roppongi",
+          "ja": "六本木"
+        },
+        "lat": 35.6628,
+        "lng": 139.7314,
+        "region": "west-core",
+        "barrierSide": "mainland",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "akihabara",
+        "name": {
+          "zh-CN": "秋叶原",
+          "zh-HK": "秋葉原",
+          "en": "Akihabara",
+          "ja": "秋葉原"
+        },
+        "lat": 35.6984,
+        "lng": 139.7731,
+        "region": "east-core",
+        "barrierSide": "mainland",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "ueno",
+        "name": {
+          "zh-CN": "上野",
+          "zh-HK": "上野",
+          "en": "Ueno",
+          "ja": "上野"
+        },
+        "lat": 35.7141,
+        "lng": 139.7774,
+        "region": "east-core",
+        "barrierSide": "mainland",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "asakusa",
+        "name": {
+          "zh-CN": "浅草",
+          "zh-HK": "淺草",
+          "en": "Asakusa",
+          "ja": "浅草"
+        },
+        "lat": 35.7148,
+        "lng": 139.7967,
+        "region": "east-core",
+        "barrierSide": "mainland",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "skytree",
+        "name": {
+          "zh-CN": "东京晴空塔",
+          "zh-HK": "東京晴空塔",
+          "en": "Tokyo Skytree",
+          "ja": "東京スカイツリー"
+        },
+        "lat": 35.7101,
+        "lng": 139.8107,
+        "region": "sumida-east",
+        "barrierSide": "bay-east",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "ikebukuro",
+        "name": {
+          "zh-CN": "池袋",
+          "zh-HK": "池袋",
+          "en": "Ikebukuro",
+          "ja": "池袋"
+        },
+        "lat": 35.7295,
+        "lng": 139.7109,
+        "region": "west-core",
+        "barrierSide": "mainland",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "shinagawa",
+        "name": {
+          "zh-CN": "品川",
+          "zh-HK": "品川",
+          "en": "Shinagawa",
+          "ja": "品川"
+        },
+        "lat": 35.6285,
+        "lng": 139.7388,
+        "region": "south-core",
+        "barrierSide": "mainland",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "odaiba",
+        "name": {
+          "zh-CN": "台场",
+          "zh-HK": "台場",
+          "en": "Odaiba",
+          "ja": "お台場"
+        },
+        "lat": 35.6267,
+        "lng": 139.7753,
+        "region": "bay",
+        "barrierSide": "bay-east",
+        "zone": "outer",
+        "prominence": 9
+      },
+      {
+        "id": "toyosu",
+        "name": {
+          "zh-CN": "丰洲",
+          "zh-HK": "豐洲",
+          "en": "Toyosu",
+          "ja": "豊洲"
+        },
+        "lat": 35.6552,
+        "lng": 139.7962,
+        "region": "bay",
+        "barrierSide": "bay-east",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "nakano",
+        "name": {
+          "zh-CN": "中野",
+          "zh-HK": "中野",
+          "en": "Nakano",
+          "ja": "中野"
+        },
+        "lat": 35.7058,
+        "lng": 139.6658,
+        "region": "west-outer",
+        "barrierSide": "mainland",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "kichijoji",
+        "name": {
+          "zh-CN": "吉祥寺",
+          "zh-HK": "吉祥寺",
+          "en": "Kichijoji",
+          "ja": "吉祥寺"
+        },
+        "lat": 35.7031,
+        "lng": 139.5798,
+        "region": "west-outer",
+        "barrierSide": "mainland",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "shimokitazawa",
+        "name": {
+          "zh-CN": "下北泽",
+          "zh-HK": "下北澤",
+          "en": "Shimokitazawa",
+          "ja": "下北沢"
+        },
+        "lat": 35.6615,
+        "lng": 139.6682,
+        "region": "west-outer",
+        "barrierSide": "mainland",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "jiyugaoka",
+        "name": {
+          "zh-CN": "自由之丘",
+          "zh-HK": "自由之丘",
+          "en": "Jiyugaoka",
+          "ja": "自由が丘"
+        },
+        "lat": 35.6073,
+        "lng": 139.6686,
+        "region": "south-outer",
+        "barrierSide": "mainland",
+        "zone": "outer",
+        "prominence": 7
+      },
+      {
+        "id": "haneda",
+        "name": {
+          "zh-CN": "羽田机场",
+          "zh-HK": "羽田機場",
+          "en": "Haneda Airport",
+          "ja": "羽田空港"
+        },
+        "lat": 35.5494,
+        "lng": 139.7798,
+        "region": "bay",
+        "barrierSide": "bay-east",
+        "zone": "outer",
+        "prominence": 9
+      }
+    ]
+  },
+  "osaka": {
+    "id": "osaka",
+    "name": {
+      "zh-CN": "大阪",
+      "zh-HK": "大阪",
+      "en": "Osaka",
+      "ja": "大阪"
+    },
+    "subtitle": {
+      "zh-CN": "淀川南北的梅田、难波与大阪湾",
+      "zh-HK": "淀川南北的梅田、難波與大阪灣",
+      "en": "Kita, Minami, the Yodo River, and Osaka Bay",
+      "ja": "淀川を挟むキタ・ミナミと大阪湾岸"
+    },
+    "center": {
+      "lat": 34.685,
+      "lng": 135.495
+    },
+    "bbox": [
+      34.56,
+      135.35,
+      34.8,
+      135.64
+    ],
+    "defaultQuestionTarget": 30,
+    "minQuestionTarget": 15,
+    "barrier": {
+      "id": "yodo-river",
+      "name": {
+        "zh-CN": "淀川",
+        "zh-HK": "淀川",
+        "en": "Yodo River",
+        "ja": "淀川"
+      },
+      "sideA": [
+        "yodo-north"
+      ],
+      "sideB": [
+        "yodo-south"
+      ]
+    },
+    "landmarks": [
+      {
+        "id": "umeda",
+        "name": {
+          "zh-CN": "梅田",
+          "zh-HK": "梅田",
+          "en": "Umeda",
+          "ja": "梅田"
+        },
+        "lat": 34.7025,
+        "lng": 135.4959,
+        "region": "kita",
+        "barrierSide": "yodo-south",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "namba",
+        "name": {
+          "zh-CN": "难波",
+          "zh-HK": "難波",
+          "en": "Namba",
+          "ja": "難波"
+        },
+        "lat": 34.666,
+        "lng": 135.5002,
+        "region": "minami",
+        "barrierSide": "yodo-south",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "shinsaibashi",
+        "name": {
+          "zh-CN": "心斋桥",
+          "zh-HK": "心齋橋",
+          "en": "Shinsaibashi",
+          "ja": "心斎橋"
+        },
+        "lat": 34.6751,
+        "lng": 135.5001,
+        "region": "minami",
+        "barrierSide": "yodo-south",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "osaka-castle",
+        "name": {
+          "zh-CN": "大阪城",
+          "zh-HK": "大阪城",
+          "en": "Osaka Castle",
+          "ja": "大阪城"
+        },
+        "lat": 34.6873,
+        "lng": 135.5259,
+        "region": "east-central",
+        "barrierSide": "yodo-south",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "tennoji",
+        "name": {
+          "zh-CN": "天王寺",
+          "zh-HK": "天王寺",
+          "en": "Tennoji",
+          "ja": "天王寺"
+        },
+        "lat": 34.6466,
+        "lng": 135.5133,
+        "region": "south-central",
+        "barrierSide": "yodo-south",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "shin-osaka",
+        "name": {
+          "zh-CN": "新大阪",
+          "zh-HK": "新大阪",
+          "en": "Shin-Osaka",
+          "ja": "新大阪"
+        },
+        "lat": 34.7335,
+        "lng": 135.5003,
+        "region": "yodo-north",
+        "barrierSide": "yodo-north",
+        "zone": "inner",
+        "prominence": 10
+      },
+      {
+        "id": "usj",
+        "name": {
+          "zh-CN": "环球影城",
+          "zh-HK": "環球影城",
+          "en": "Universal Studios",
+          "ja": "USJ"
+        },
+        "lat": 34.6654,
+        "lng": 135.4323,
+        "region": "bay",
+        "barrierSide": "yodo-south",
+        "zone": "outer",
+        "prominence": 9
+      },
+      {
+        "id": "kaiyukan",
+        "name": {
+          "zh-CN": "海游馆",
+          "zh-HK": "海遊館",
+          "en": "Kaiyukan",
+          "ja": "海遊館"
+        },
+        "lat": 34.6545,
+        "lng": 135.429,
+        "region": "bay",
+        "barrierSide": "yodo-south",
+        "zone": "outer",
+        "prominence": 9
+      },
+      {
+        "id": "nakanoshima",
+        "name": {
+          "zh-CN": "中之岛",
+          "zh-HK": "中之島",
+          "en": "Nakanoshima",
+          "ja": "中之島"
+        },
+        "lat": 34.6934,
+        "lng": 135.495,
+        "region": "kita",
+        "barrierSide": "yodo-south",
+        "zone": "core",
+        "prominence": 8
+      },
+      {
+        "id": "kyobashi",
+        "name": {
+          "zh-CN": "京桥",
+          "zh-HK": "京橋",
+          "en": "Kyobashi",
+          "ja": "京橋"
+        },
+        "lat": 34.6966,
+        "lng": 135.5341,
+        "region": "east-central",
+        "barrierSide": "yodo-south",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "tsuruhashi",
+        "name": {
+          "zh-CN": "鹤桥",
+          "zh-HK": "鶴橋",
+          "en": "Tsuruhashi",
+          "ja": "鶴橋"
+        },
+        "lat": 34.6652,
+        "lng": 135.53,
+        "region": "east-central",
+        "barrierSide": "yodo-south",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "shinsekai",
+        "name": {
+          "zh-CN": "通天阁 / 新世界",
+          "zh-HK": "通天閣 / 新世界",
+          "en": "Shinsekai",
+          "ja": "新世界・通天閣"
+        },
+        "lat": 34.6525,
+        "lng": 135.5063,
+        "region": "minami",
+        "barrierSide": "yodo-south",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "juso",
+        "name": {
+          "zh-CN": "十三",
+          "zh-HK": "十三",
+          "en": "Juso",
+          "ja": "十三"
+        },
+        "lat": 34.72,
+        "lng": 135.4833,
+        "region": "yodo-north",
+        "barrierSide": "yodo-north",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "esaka",
+        "name": {
+          "zh-CN": "江坂",
+          "zh-HK": "江坂",
+          "en": "Esaka",
+          "ja": "江坂"
+        },
+        "lat": 34.7586,
+        "lng": 135.4969,
+        "region": "yodo-north",
+        "barrierSide": "yodo-north",
+        "zone": "outer",
+        "prominence": 7
+      },
+      {
+        "id": "toyonaka",
+        "name": {
+          "zh-CN": "丰中",
+          "zh-HK": "豐中",
+          "en": "Toyonaka",
+          "ja": "豊中"
+        },
+        "lat": 34.7875,
+        "lng": 135.4614,
+        "region": "yodo-north",
+        "barrierSide": "yodo-north",
+        "zone": "outer",
+        "prominence": 7
+      },
+      {
+        "id": "sumiyoshi",
+        "name": {
+          "zh-CN": "住吉大社",
+          "zh-HK": "住吉大社",
+          "en": "Sumiyoshi Taisha",
+          "ja": "住吉大社"
+        },
+        "lat": 34.6128,
+        "lng": 135.4928,
+        "region": "south-outer",
+        "barrierSide": "yodo-south",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "sakai",
+        "name": {
+          "zh-CN": "堺东",
+          "zh-HK": "堺東",
+          "en": "Sakai-Higashi",
+          "ja": "堺東"
+        },
+        "lat": 34.5736,
+        "lng": 135.4831,
+        "region": "south-outer",
+        "barrierSide": "yodo-south",
+        "zone": "outer",
+        "prominence": 7
+      },
+      {
+        "id": "bentencho",
+        "name": {
+          "zh-CN": "弁天町",
+          "zh-HK": "弁天町",
+          "en": "Bentencho",
+          "ja": "弁天町"
+        },
+        "lat": 34.6693,
+        "lng": 135.4615,
+        "region": "bay",
+        "barrierSide": "yodo-south",
+        "zone": "inner",
+        "prominence": 7
+      }
+    ]
+  },
+  "guangzhou": {
+    "id": "guangzhou",
+    "name": {
+      "zh-CN": "广州",
+      "zh-HK": "廣州",
+      "en": "Guangzhou",
+      "ja": "広州"
+    },
+    "subtitle": {
+      "zh-CN": "珠江两岸的老西关、天河新城与番禺大学城",
+      "zh-HK": "珠江兩岸的老西關、天河新城與番禺大學城",
+      "en": "Old Xiguan, Tianhe CBD, and Panyu across the Pearl River",
+      "ja": "珠江の両岸に広がる旧市街・天河と番禺"
+    },
+    "center": {
+      "lat": 23.122,
+      "lng": 113.31
+    },
+    "bbox": [
+      22.97,
+      113.15,
+      23.26,
+      113.52
+    ],
+    "defaultQuestionTarget": 30,
+    "minQuestionTarget": 15,
+    "barrier": {
+      "id": "pearl-river",
+      "name": {
+        "zh-CN": "珠江",
+        "zh-HK": "珠江",
+        "en": "Pearl River",
+        "ja": "珠江"
+      },
+      "sideA": [
+        "north-bank"
+      ],
+      "sideB": [
+        "south-bank"
+      ]
+    },
+    "landmarks": [
+      {
+        "id": "canton-tower",
+        "name": {
+          "zh-CN": "广州塔",
+          "zh-HK": "廣州塔",
+          "en": "Canton Tower",
+          "ja": "広州タワー"
+        },
+        "lat": 23.1064,
+        "lng": 113.3245,
+        "region": "haizhu",
+        "barrierSide": "south-bank",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "zhujiang-new-town",
+        "name": {
+          "zh-CN": "珠江新城",
+          "zh-HK": "珠江新城",
+          "en": "Zhujiang New Town",
+          "ja": "珠江新城"
+        },
+        "lat": 23.1194,
+        "lng": 113.3212,
+        "region": "tianhe",
+        "barrierSide": "north-bank",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "tiyu-xilu",
+        "name": {
+          "zh-CN": "体育西路",
+          "zh-HK": "體育西路",
+          "en": "Tiyu Xilu",
+          "ja": "体育西路"
+        },
+        "lat": 23.1319,
+        "lng": 113.3215,
+        "region": "tianhe",
+        "barrierSide": "north-bank",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "beijing-road",
+        "name": {
+          "zh-CN": "北京路",
+          "zh-HK": "北京路",
+          "en": "Beijing Road",
+          "ja": "北京路"
+        },
+        "lat": 23.1268,
+        "lng": 113.269,
+        "region": "yuexiu",
+        "barrierSide": "north-bank",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "shamian",
+        "name": {
+          "zh-CN": "沙面",
+          "zh-HK": "沙面",
+          "en": "Shamian Island",
+          "ja": "沙面"
+        },
+        "lat": 23.1088,
+        "lng": 113.2422,
+        "region": "liwan",
+        "barrierSide": "north-bank",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "yuexiu-park",
+        "name": {
+          "zh-CN": "越秀公园",
+          "zh-HK": "越秀公園",
+          "en": "Yuexiu Park",
+          "ja": "越秀公園"
+        },
+        "lat": 23.1391,
+        "lng": 113.2666,
+        "region": "yuexiu",
+        "barrierSide": "north-bank",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "guangzhou-east",
+        "name": {
+          "zh-CN": "广州东站",
+          "zh-HK": "廣州東站",
+          "en": "Guangzhou East Stn",
+          "ja": "広州東駅"
+        },
+        "lat": 23.1506,
+        "lng": 113.3249,
+        "region": "tianhe",
+        "barrierSide": "north-bank",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "kecun",
+        "name": {
+          "zh-CN": "客村",
+          "zh-HK": "客村",
+          "en": "Kecun",
+          "ja": "客村"
+        },
+        "lat": 23.0964,
+        "lng": 113.3204,
+        "region": "haizhu",
+        "barrierSide": "south-bank",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "pazhou",
+        "name": {
+          "zh-CN": "琶洲",
+          "zh-HK": "琶洲",
+          "en": "Pazhou",
+          "ja": "琶洲"
+        },
+        "lat": 23.1003,
+        "lng": 113.3638,
+        "region": "haizhu",
+        "barrierSide": "south-bank",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "gangding",
+        "name": {
+          "zh-CN": "岗顶",
+          "zh-HK": "崗頂",
+          "en": "Gangding",
+          "ja": "崗頂"
+        },
+        "lat": 23.1353,
+        "lng": 113.3398,
+        "region": "tianhe",
+        "barrierSide": "north-bank",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "financial-city",
+        "name": {
+          "zh-CN": "金融城",
+          "zh-HK": "金融城",
+          "en": "Financial City",
+          "ja": "金融城"
+        },
+        "lat": 23.1189,
+        "lng": 113.3772,
+        "region": "tianhe",
+        "barrierSide": "north-bank",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "baiyun-mountain",
+        "name": {
+          "zh-CN": "白云山",
+          "zh-HK": "白雲山",
+          "en": "Baiyun Mountain",
+          "ja": "白雲山"
+        },
+        "lat": 23.182,
+        "lng": 113.2966,
+        "region": "baiyun",
+        "barrierSide": "north-bank",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "jiahe-wanggang",
+        "name": {
+          "zh-CN": "嘉禾望岗",
+          "zh-HK": "嘉禾望崗",
+          "en": "Jiahewanggang",
+          "ja": "嘉禾望崗"
+        },
+        "lat": 23.2375,
+        "lng": 113.2892,
+        "region": "baiyun",
+        "barrierSide": "north-bank",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "guangzhou-south",
+        "name": {
+          "zh-CN": "广州南站",
+          "zh-HK": "廣州南站",
+          "en": "Guangzhou South Stn",
+          "ja": "広州南駅"
+        },
+        "lat": 22.989,
+        "lng": 113.2691,
+        "region": "panyu",
+        "barrierSide": "south-bank",
+        "zone": "outer",
+        "prominence": 10
+      },
+      {
+        "id": "higher-ed-mega",
+        "name": {
+          "zh-CN": "大学城",
+          "zh-HK": "大學城",
+          "en": "University Town",
+          "ja": "大学城"
+        },
+        "lat": 23.0504,
+        "lng": 113.3905,
+        "region": "panyu",
+        "barrierSide": "south-bank",
+        "zone": "outer",
+        "prominence": 9
+      },
+      {
+        "id": "chimelong",
+        "name": {
+          "zh-CN": "汉溪长隆",
+          "zh-HK": "漢溪長隆",
+          "en": "Chimelong",
+          "ja": "長隆"
+        },
+        "lat": 23.0005,
+        "lng": 113.3292,
+        "region": "panyu",
+        "barrierSide": "south-bank",
+        "zone": "outer",
+        "prominence": 9
+      },
+      {
+        "id": "fangcun",
+        "name": {
+          "zh-CN": "芳村",
+          "zh-HK": "芳村",
+          "en": "Fangcun",
+          "ja": "芳村"
+        },
+        "lat": 23.0987,
+        "lng": 113.2356,
+        "region": "liwan",
+        "barrierSide": "south-bank",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "huangpu-science",
+        "name": {
+          "zh-CN": "科学城",
+          "zh-HK": "科學城",
+          "en": "Science City",
+          "ja": "科学城"
+        },
+        "lat": 23.1688,
+        "lng": 113.4526,
+        "region": "huangpu",
+        "barrierSide": "north-bank",
+        "zone": "outer",
+        "prominence": 7
+      }
+    ]
+  },
+  "shenzhen": {
+    "id": "shenzhen",
+    "name": {
+      "zh-CN": "深圳",
+      "zh-HK": "深圳",
+      "en": "Shenzhen",
+      "ja": "深セン"
+    },
+    "subtitle": {
+      "zh-CN": "东西狭长展开的关内带状中心与关外新城",
+      "zh-HK": "東西狹長展開的關內帶狀中心與關外新城",
+      "en": "Linear east–west coastal corridor from Luohu to Qianhai and northern hubs",
+      "ja": "羅湖から前海へ東西に広がる湾岸都市帯と北部新都心"
+    },
+    "center": {
+      "lat": 22.555,
+      "lng": 114.02
+    },
+    "bbox": [
+      22.46,
+      113.8,
+      22.69,
+      114.28
+    ],
+    "defaultQuestionTarget": 30,
+    "minQuestionTarget": 15,
+    "barrier": {
+      "id": "sez-line",
+      "name": {
+        "zh-CN": "原关内外分界",
+        "zh-HK": "原關內外分界",
+        "en": "Former SEZ Boundary",
+        "ja": "旧特区内外ライン"
+      },
+      "sideA": [
+        "inner-sez"
+      ],
+      "sideB": [
+        "outer-sez"
+      ]
+    },
+    "landmarks": [
+      {
+        "id": "civic-center",
+        "name": {
+          "zh-CN": "市民中心",
+          "zh-HK": "市民中心",
+          "en": "Civic Center",
+          "ja": "市民中心"
+        },
+        "lat": 22.5431,
+        "lng": 114.0579,
+        "region": "futian",
+        "barrierSide": "inner-sez",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "chegongmiao",
+        "name": {
+          "zh-CN": "车公庙",
+          "zh-HK": "車公廟",
+          "en": "Chegongmiao",
+          "ja": "車公廟"
+        },
+        "lat": 22.5363,
+        "lng": 114.0273,
+        "region": "futian",
+        "barrierSide": "inner-sez",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "huaqiangbei",
+        "name": {
+          "zh-CN": "华强北",
+          "zh-HK": "華強北",
+          "en": "Huaqiangbei",
+          "ja": "華強北"
+        },
+        "lat": 22.5446,
+        "lng": 114.0867,
+        "region": "futian",
+        "barrierSide": "inner-sez",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "luohu-port",
+        "name": {
+          "zh-CN": "罗湖口岸",
+          "zh-HK": "羅湖口岸",
+          "en": "Luohu Port",
+          "ja": "羅湖口岸"
+        },
+        "lat": 22.5326,
+        "lng": 114.118,
+        "region": "luohu",
+        "barrierSide": "inner-sez",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "dongmen",
+        "name": {
+          "zh-CN": "东门老街",
+          "zh-HK": "東門老街",
+          "en": "Dongmen",
+          "ja": "東門老街"
+        },
+        "lat": 22.5442,
+        "lng": 114.1172,
+        "region": "luohu",
+        "barrierSide": "inner-sez",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "futian-port",
+        "name": {
+          "zh-CN": "福田口岸",
+          "zh-HK": "福田口岸",
+          "en": "Futian Port",
+          "ja": "福田口岸"
+        },
+        "lat": 22.5159,
+        "lng": 114.0695,
+        "region": "futian",
+        "barrierSide": "inner-sez",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "window-of-world",
+        "name": {
+          "zh-CN": "世界之窗",
+          "zh-HK": "世界之窗",
+          "en": "Window of the World",
+          "ja": "世界の窓"
+        },
+        "lat": 22.5366,
+        "lng": 113.9735,
+        "region": "nanshan",
+        "barrierSide": "inner-sez",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "hi-tech-park",
+        "name": {
+          "zh-CN": "高新园",
+          "zh-HK": "高新園",
+          "en": "Hi-Tech Park",
+          "ja": "高新園"
+        },
+        "lat": 22.5403,
+        "lng": 113.9532,
+        "region": "nanshan",
+        "barrierSide": "inner-sez",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "houhai",
+        "name": {
+          "zh-CN": "后海",
+          "zh-HK": "後海",
+          "en": "Houhai",
+          "ja": "後海"
+        },
+        "lat": 22.5177,
+        "lng": 113.9434,
+        "region": "nanshan",
+        "barrierSide": "inner-sez",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "shekou",
+        "name": {
+          "zh-CN": "蛇口海上世界",
+          "zh-HK": "蛇口海上世界",
+          "en": "Shekou",
+          "ja": "蛇口"
+        },
+        "lat": 22.4847,
+        "lng": 113.9163,
+        "region": "nanshan",
+        "barrierSide": "inner-sez",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "qianhai",
+        "name": {
+          "zh-CN": "前海湾",
+          "zh-HK": "前海灣",
+          "en": "Qianhai Bay",
+          "ja": "前海湾"
+        },
+        "lat": 22.537,
+        "lng": 113.8977,
+        "region": "nanshan",
+        "barrierSide": "inner-sez",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "baoan-center",
+        "name": {
+          "zh-CN": "宝安中心",
+          "zh-HK": "寶安中心",
+          "en": "Bao'an Center",
+          "ja": "宝安中心"
+        },
+        "lat": 22.5553,
+        "lng": 113.8869,
+        "region": "baoan",
+        "barrierSide": "outer-sez",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "baoan-airport",
+        "name": {
+          "zh-CN": "宝安机场",
+          "zh-HK": "寶安機場",
+          "en": "Shenzhen Airport",
+          "ja": "深セン空港"
+        },
+        "lat": 22.6393,
+        "lng": 113.8107,
+        "region": "baoan",
+        "barrierSide": "outer-sez",
+        "zone": "outer",
+        "prominence": 10
+      },
+      {
+        "id": "shenzhen-north",
+        "name": {
+          "zh-CN": "深圳北站",
+          "zh-HK": "深圳北站",
+          "en": "Shenzhen North Stn",
+          "ja": "深セン北駅"
+        },
+        "lat": 22.6097,
+        "lng": 114.0292,
+        "region": "longhua",
+        "barrierSide": "outer-sez",
+        "zone": "inner",
+        "prominence": 10
+      },
+      {
+        "id": "longhua",
+        "name": {
+          "zh-CN": "龙华中心",
+          "zh-HK": "龍華中心",
+          "en": "Longhua",
+          "ja": "龍華"
+        },
+        "lat": 22.6512,
+        "lng": 114.0289,
+        "region": "longhua",
+        "barrierSide": "outer-sez",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "bantian",
+        "name": {
+          "zh-CN": "坂田",
+          "zh-HK": "坂田",
+          "en": "Bantian",
+          "ja": "坂田"
+        },
+        "lat": 22.6347,
+        "lng": 114.0643,
+        "region": "longgang",
+        "barrierSide": "outer-sez",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "buji",
+        "name": {
+          "zh-CN": "布吉 / 深圳东站",
+          "zh-HK": "布吉 / 深圳東站",
+          "en": "Buji",
+          "ja": "布吉"
+        },
+        "lat": 22.6019,
+        "lng": 114.1195,
+        "region": "longgang",
+        "barrierSide": "outer-sez",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "yantian",
+        "name": {
+          "zh-CN": "盐田沙头角",
+          "zh-HK": "鹽田沙頭角",
+          "en": "Yantian",
+          "ja": "塩田"
+        },
+        "lat": 22.5572,
+        "lng": 114.2367,
+        "region": "yantian",
+        "barrierSide": "inner-sez",
+        "zone": "outer",
+        "prominence": 8
+      }
+    ]
+  },
+  "chengdu": {
+    "id": "chengdu",
+    "name": {
+      "zh-CN": "成都",
+      "zh-HK": "成都",
+      "en": "Chengdu",
+      "ja": "成都"
+    },
+    "subtitle": {
+      "zh-CN": "放射环路老城与一路南拓的高新天府新区",
+      "zh-HK": "放射環路老城與一路南拓的高新天府新區",
+      "en": "Radial historic rings and the southward High-Tech corridor",
+      "ja": "放射環状の旧市街と南へ伸びる高新・天府エリア"
+    },
+    "center": {
+      "lat": 30.635,
+      "lng": 104.065
+    },
+    "bbox": [
+      30.48,
+      103.9,
+      30.78,
+      104.24
+    ],
+    "defaultQuestionTarget": 30,
+    "minQuestionTarget": 15,
+    "barrier": {
+      "id": "south-third-ring",
+      "name": {
+        "zh-CN": "南三环（老城与城南高新）",
+        "zh-HK": "南三環（老城與城南高新）",
+        "en": "South 3rd Ring (Old City vs. Hi-Tech South)",
+        "ja": "南三環（旧市街と城南高新）"
+      },
+      "sideA": [
+        "old-city"
+      ],
+      "sideB": [
+        "south-high-tech"
+      ]
+    },
+    "landmarks": [
+      {
+        "id": "tianfu-square",
+        "name": {
+          "zh-CN": "天府广场",
+          "zh-HK": "天府廣場",
+          "en": "Tianfu Square",
+          "ja": "天府広場"
+        },
+        "lat": 30.6574,
+        "lng": 104.0658,
+        "region": "qingyang",
+        "barrierSide": "old-city",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "chunxi-road",
+        "name": {
+          "zh-CN": "春熙路 / 太古里",
+          "zh-HK": "春熙路 / 太古里",
+          "en": "Chunxi Rd / Taikoo Li",
+          "ja": "春熙路・太古里"
+        },
+        "lat": 30.654,
+        "lng": 104.0807,
+        "region": "jinjiang",
+        "barrierSide": "old-city",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "kuanzhai-alley",
+        "name": {
+          "zh-CN": "宽窄巷子",
+          "zh-HK": "寬窄巷子",
+          "en": "Kuanzhai Alley",
+          "ja": "寛窄巷子"
+        },
+        "lat": 30.6634,
+        "lng": 104.0531,
+        "region": "qingyang",
+        "barrierSide": "old-city",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "wuhou-shrine",
+        "name": {
+          "zh-CN": "武侯祠 / 锦里",
+          "zh-HK": "武侯祠 / 錦里",
+          "en": "Wuhou Shrine",
+          "ja": "武侯祠・錦里"
+        },
+        "lat": 30.6458,
+        "lng": 104.0482,
+        "region": "wuhou",
+        "barrierSide": "old-city",
+        "zone": "core",
+        "prominence": 10
+      },
+      {
+        "id": "jiuyanqiao",
+        "name": {
+          "zh-CN": "九眼桥",
+          "zh-HK": "九眼橋",
+          "en": "Jiuyanqiao",
+          "ja": "九眼橋"
+        },
+        "lat": 30.6401,
+        "lng": 104.089,
+        "region": "jinjiang",
+        "barrierSide": "old-city",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "dufu-cottage",
+        "name": {
+          "zh-CN": "杜甫草堂",
+          "zh-HK": "杜甫草堂",
+          "en": "Du Fu Cottage",
+          "ja": "杜甫草堂"
+        },
+        "lat": 30.6596,
+        "lng": 104.0285,
+        "region": "qingyang",
+        "barrierSide": "old-city",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "yulin",
+        "name": {
+          "zh-CN": "玉林",
+          "zh-HK": "玉林",
+          "en": "Yulin",
+          "ja": "玉林"
+        },
+        "lat": 30.6309,
+        "lng": 104.0655,
+        "region": "wuhou",
+        "barrierSide": "old-city",
+        "zone": "core",
+        "prominence": 9
+      },
+      {
+        "id": "jianshe-road",
+        "name": {
+          "zh-CN": "建设路 / 东郊记忆",
+          "zh-HK": "建設路 / 東郊記憶",
+          "en": "Eastern Suburb Memory",
+          "ja": "東郊記憶"
+        },
+        "lat": 30.6695,
+        "lng": 104.1157,
+        "region": "chenghua",
+        "barrierSide": "old-city",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "chengdu-east",
+        "name": {
+          "zh-CN": "成都东站",
+          "zh-HK": "成都東站",
+          "en": "Chengdu East Stn",
+          "ja": "成都東駅"
+        },
+        "lat": 30.6295,
+        "lng": 104.1415,
+        "region": "chenghua",
+        "barrierSide": "old-city",
+        "zone": "outer",
+        "prominence": 10
+      },
+      {
+        "id": "chengdu-south",
+        "name": {
+          "zh-CN": "火车南站",
+          "zh-HK": "火車南站",
+          "en": "Chengdu South Stn",
+          "ja": "成都南駅"
+        },
+        "lat": 30.6061,
+        "lng": 104.068,
+        "region": "wuhou",
+        "barrierSide": "old-city",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "global-center",
+        "name": {
+          "zh-CN": "金融城 / 环球中心",
+          "zh-HK": "金融城 / 環球中心",
+          "en": "Financial City / Global Ctr",
+          "ja": "金融城・グローバルセンター"
+        },
+        "lat": 30.5738,
+        "lng": 104.067,
+        "region": "gaoxin",
+        "barrierSide": "south-high-tech",
+        "zone": "inner",
+        "prominence": 10
+      },
+      {
+        "id": "tianfu-software",
+        "name": {
+          "zh-CN": "天府软件园",
+          "zh-HK": "天府軟件園",
+          "en": "Tianfu Software Park",
+          "ja": "天府ソフトウェアパーク"
+        },
+        "lat": 30.5469,
+        "lng": 104.0683,
+        "region": "gaoxin",
+        "barrierSide": "south-high-tech",
+        "zone": "outer",
+        "prominence": 9
+      },
+      {
+        "id": "huayang",
+        "name": {
+          "zh-CN": "华阳 / 天府五街",
+          "zh-HK": "華陽 / 天府五街",
+          "en": "Huayang",
+          "ja": "華陽"
+        },
+        "lat": 30.521,
+        "lng": 104.065,
+        "region": "tianfu",
+        "barrierSide": "south-high-tech",
+        "zone": "outer",
+        "prominence": 8
+      },
+      {
+        "id": "panda-base",
+        "name": {
+          "zh-CN": "大熊猫基地",
+          "zh-HK": "大熊貓基地",
+          "en": "Panda Base",
+          "ja": "パンダ繁殖基地"
+        },
+        "lat": 30.733,
+        "lng": 104.1456,
+        "region": "chenghua",
+        "barrierSide": "old-city",
+        "zone": "outer",
+        "prominence": 10
+      },
+      {
+        "id": "chengdu-north",
+        "name": {
+          "zh-CN": "火车北站",
+          "zh-HK": "火車北站",
+          "en": "Chengdu North Stn",
+          "ja": "成都北駅"
+        },
+        "lat": 30.6968,
+        "lng": 104.0738,
+        "region": "jinniu",
+        "barrierSide": "old-city",
+        "zone": "inner",
+        "prominence": 9
+      },
+      {
+        "id": "jinsha-site",
+        "name": {
+          "zh-CN": "金沙遗址",
+          "zh-HK": "金沙遺址",
+          "en": "Jinsha Site",
+          "ja": "金沙遺跡"
+        },
+        "lat": 30.6815,
+        "lng": 104.0126,
+        "region": "qingyang",
+        "barrierSide": "old-city",
+        "zone": "inner",
+        "prominence": 8
+      },
+      {
+        "id": "shuangliu-airport",
+        "name": {
+          "zh-CN": "双流机场",
+          "zh-HK": "雙流機場",
+          "en": "Shuangliu Airport",
+          "ja": "双流空港"
+        },
+        "lat": 30.5785,
+        "lng": 103.9471,
+        "region": "shuangliu",
+        "barrierSide": "south-high-tech",
+        "zone": "outer",
+        "prominence": 10
+      },
+      {
+        "id": "xipu",
+        "name": {
+          "zh-CN": "犀浦",
+          "zh-HK": "犀浦",
+          "en": "Xipu",
+          "ja": "犀浦"
+        },
+        "lat": 30.7611,
+        "lng": 103.9682,
+        "region": "pidu",
+        "barrierSide": "old-city",
+        "zone": "outer",
+        "prominence": 8
+      }
+    ]
+  }
+}
