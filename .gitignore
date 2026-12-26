@@ -9,3 +9,4 @@ tsconfig.tsbuildinfo
 *.log
 __pycache__/
 *.pyc
+scripts/.osm_cache/

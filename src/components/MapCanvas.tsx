@@ -47,9 +47,9 @@ interface MapCanvasProps {
   locale: Locale;
   trueLayers: ProjectedMapLayers | null;
   deformedLayers: ProjectedMapLayers | null;
-  /** Optional closed outer map-sheet boundary (true & TPS-warped) for clean clipping & sheet frame */
-  trueBoundary?: Point2D[] | null;
-  deformedBoundary?: Point2D[] | null;
+  /** Optional closed outer administrative silhouette polygon(s) (true & TPS-warped) */
+  trueBoundary?: Point2D[][] | null;
+  deformedBoundary?: Point2D[][] | null;
   /** Optional D'Arcy Thompson transformation grid lines */
   trueGridLines?: Point2D[][] | null;
   deformedGridLines?: Point2D[][] | null;
@@ -101,8 +101,8 @@ export function computeSharedViewportBounds(
   landmarks: ReconstructedLandmark[],
   trueLayers: ProjectedMapLayers | null,
   deformedLayers: ProjectedMapLayers | null,
-  trueBoundary?: Point2D[] | null,
-  deformedBoundary?: Point2D[] | null,
+  trueBoundary?: Point2D[][] | null,
+  deformedBoundary?: Point2D[][] | null,
 ): SharedViewportBounds {
   let minX = Infinity;
   let maxX = -Infinity;
@@ -125,22 +125,26 @@ export function computeSharedViewportBounds(
   }
 
   if (trueBoundary && trueBoundary.length > 0) {
-    for (const pt of trueBoundary) include(pt);
+    for (const ring of trueBoundary) {
+      for (const pt of ring) include(pt);
+    }
   } else if (trueLayers) {
     for (const f of [...trueLayers.coastlines, ...trueLayers.roads.slice(0, 60)]) {
       for (const pt of f.points) include(pt);
     }
   }
 
-  // Include reasonable deformed sheet bounds (clamped against extreme TPS edge extrapolation)
+  // Include reasonable deformed administrative silhouette bounds (clamped against extreme TPS extrapolation)
   if (Number.isFinite(minX)) {
     const baseSpan = Math.max(8, maxX - minX, maxY - minY);
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    const limit = baseSpan * 1.35;
+    const limit = baseSpan * 1.4;
     if (deformedBoundary && deformedBoundary.length > 0) {
-      for (const pt of deformedBoundary) {
-        if (Math.abs(pt.x - cx) < limit && Math.abs(pt.y - cy) < limit) include(pt);
+      for (const ring of deformedBoundary) {
+        for (const pt of ring) {
+          if (Math.abs(pt.x - cx) < limit && Math.abs(pt.y - cy) < limit) include(pt);
+        }
       }
     } else if (deformedLayers) {
       for (const lm of landmarks) {
@@ -157,8 +161,8 @@ export function computeSharedViewportBounds(
     return { minX: -12, maxX: 12, minY: -10, maxY: 10 };
   }
 
-  const padX = Math.max(1.5, (maxX - minX) * 0.08);
-  const padY = Math.max(1.5, (maxY - minY) * 0.08);
+  const padX = Math.max(1.2, (maxX - minX) * 0.06);
+  const padY = Math.max(1.2, (maxY - minY) * 0.06);
   return {
     minX: minX - padX,
     maxX: maxX + padX,
@@ -344,7 +348,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
       const worldBefore = toWorld(sx, sy);
 
       const zoomFactor = Math.exp(-e.deltaY * 0.0018);
-      const nextZoom = clamp(camera.zoom * zoomFactor, 0.75, 6.5);
+      const nextZoom = clamp(camera.zoom * zoomFactor, 0.75, 9.0);
       const nextPxPerKm = basePxPerKm * nextZoom;
 
       // Keep worldBefore pinned under cursor (sx, sy)
@@ -384,30 +388,45 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
       const hasOceanFill =
         isCarto &&
         Boolean(trueLayers?.hasOcean && (trueLayers.landPolygons?.length ?? 0) > 0);
-      const hasClosedSheet = Boolean(trueBoundary && trueBoundary.length >= 4);
+      const hasClosedSheet = Boolean(trueBoundary && trueBoundary.length > 0);
 
       const traceBoundaryPath = () => {
-        if (!trueBoundary || trueBoundary.length < 4) return;
+        if (!trueBoundary || trueBoundary.length === 0) return;
         ctx.beginPath();
-        for (let k = 0; k < trueBoundary.length; k++) {
-          const p0 = trueBoundary[k];
-          const p1 = deformedBoundary?.[k] ?? p0;
-          const sp = toScreen({
-            x: lerp(p0.x, p1.x, morphT),
-            y: lerp(p0.y, p1.y, morphT),
-          });
-          if (k === 0) ctx.moveTo(sp.x, sp.y);
-          else ctx.lineTo(sp.x, sp.y);
+        for (let r = 0; r < trueBoundary.length; r++) {
+          const ring0 = trueBoundary[r];
+          if (ring0.length < 4) continue;
+          const ring1 = deformedBoundary?.[r];
+          for (let k = 0; k < ring0.length; k++) {
+            const p0 = ring0[k];
+            const p1 = ring1?.[k] ?? p0;
+            const sp = toScreen({
+              x: lerp(p0.x, p1.x, morphT),
+              y: lerp(p0.y, p1.y, morphT),
+            });
+            if (k === 0) ctx.moveTo(sp.x, sp.y);
+            else ctx.lineTo(sp.x, sp.y);
+          }
+          ctx.closePath();
         }
-        ctx.closePath();
       };
 
-      // 1. Canvas backdrop + closed warped map-sheet clip
+      // 1. Canvas backdrop + closed warped administrative silhouette clip
       const sheetBaseFill = hasOceanFill ? '#d8e5ec' : isCarto ? '#f6f2e9' : '#faf8f3';
-      ctx.fillStyle = hasClosedSheet ? '#f0ece3' : sheetBaseFill;
+      ctx.fillStyle = hasClosedSheet ? '#ede9df' : sheetBaseFill;
       ctx.fillRect(0, 0, width, height);
 
       if (hasClosedSheet) {
+        // Subtle editorial elevation halo beneath the closed administrative silhouette
+        ctx.save();
+        traceBoundaryPath();
+        ctx.shadowColor = 'rgba(42, 46, 52, 0.10)';
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 2;
+        ctx.fillStyle = sheetBaseFill;
+        ctx.fill();
+        ctx.restore();
+
         ctx.save();
         traceBoundaryPath();
         ctx.fillStyle = sheetBaseFill;
@@ -764,13 +783,18 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
         }
       }
 
-      // Close the warped map-sheet clip and stroke its clean outer drafting border
+      // Close the warped administrative silhouette clip and stroke its authoritative outer border
       if (hasClosedSheet) {
         ctx.restore();
         ctx.save();
         traceBoundaryPath();
-        ctx.strokeStyle = isCarto ? 'rgba(92, 114, 128, 0.55)' : 'rgba(148, 140, 128, 0.55)';
-        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = isCarto
+          ? hasOceanFill
+            ? 'rgba(86, 114, 132, 0.58)'
+            : 'rgba(104, 98, 88, 0.68)'
+          : 'rgba(132, 124, 112, 0.62)';
+        ctx.lineWidth = 1.45;
+        ctx.lineJoin = 'round';
         ctx.stroke();
         ctx.restore();
       }

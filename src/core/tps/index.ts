@@ -261,6 +261,7 @@ export function projectVectorMap(
 
   return {
     hasOcean: Boolean(vectorMap.hasOcean && (vectorMap.layers.landPolygons?.length ?? 0) > 0),
+    boundary: projectLayer(vectorMap.layers.boundary ?? [], maxSegmentKm),
     landPolygons: projectLayer(vectorMap.layers.landPolygons ?? [], maxSegmentKm * 1.1),
     landcover: projectLayer(vectorMap.layers.landcover ?? [], maxSegmentKm * 1.4),
     coastlines: projectLayer(vectorMap.layers.coastlines, maxSegmentKm),
@@ -288,6 +289,7 @@ export function deformMapLayers(
 
   return {
     hasOcean: layers.hasOcean,
+    boundary: warpLayer(layers.boundary),
     landPolygons: warpLayer(layers.landPolygons),
     landcover: warpLayer(layers.landcover),
     coastlines: warpLayer(layers.coastlines),
@@ -380,39 +382,20 @@ export function buildDeformedMapBundle(
   const rawTps = new ThinPlateSpline2D(sources, targets, rawLambda);
   const smoothTps = new ThinPlateSpline2D(sources, targets, smoothLambda);
 
-  const [s, w, n, e] = city.bbox;
+  const [s, w, n, e] = vectorMap.bbox?.length === 4 ? vectorMap.bbox : city.bbox;
   const sw = projection.project(s, w);
   const ne = projection.project(n, e);
   const bounds = { minX: sw.x, maxX: ne.x, minY: sw.y, maxY: ne.y };
 
-  // Build finely subdivided closed outer map-sheet boundary polygon so the entire
-  // city frame closes cleanly and warps continuously with TPS.
-  const bSteps = 40;
-  const trueBoundary: Point2D[] = [];
-  for (let k = 0; k < bSteps; k++) {
-    trueBoundary.push({ x: bounds.minX + ((bounds.maxX - bounds.minX) * k) / bSteps, y: bounds.minY });
-  }
-  for (let k = 0; k < bSteps; k++) {
-    trueBoundary.push({ x: bounds.maxX, y: bounds.minY + ((bounds.maxY - bounds.minY) * k) / bSteps });
-  }
-  for (let k = 0; k < bSteps; k++) {
-    trueBoundary.push({ x: bounds.maxX - ((bounds.maxX - bounds.minX) * k) / bSteps, y: bounds.maxY });
-  }
-  for (let k = 0; k <= bSteps; k++) {
-    trueBoundary.push({ x: bounds.minX, y: bounds.maxY - ((bounds.maxY - bounds.minY) * k) / bSteps });
-  }
-  const rawDeformedBoundary = trueBoundary.map((pt) => rawTps.transform(pt));
-  const smoothDeformedBoundary = trueBoundary.map((pt) => smoothTps.transform(pt));
-
   // Build D'Arcy Thompson transformation grid (subdivided regular km mesh)
   const span = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY);
-  const gridStepKm = span > 34 ? 4 : 2.5;
+  const gridStepKm = span > 80 ? 10 : span > 50 ? 6 : span > 32 ? 4 : 2.5;
   const trueGridLines: Point2D[][] = [];
   const xStart = Math.floor(bounds.minX / gridStepKm) * gridStepKm;
   const xEnd = Math.ceil(bounds.maxX / gridStepKm) * gridStepKm;
   const yStart = Math.floor(bounds.minY / gridStepKm) * gridStepKm;
   const yEnd = Math.ceil(bounds.maxY / gridStepKm) * gridStepKm;
-  const samples = 36;
+  const samples = 44;
 
   for (let gx = xStart; gx <= xEnd + 1e-6; gx += gridStepKm) {
     const line: Point2D[] = [];
@@ -436,6 +419,34 @@ export function buildDeformedMapBundle(
 
   const rawDeformedLayers = deformMapLayers(trueLayers, rawTps);
   const smoothDeformedLayers = deformMapLayers(trueLayers, smoothTps);
+
+  // Use real closed administrative boundary polygon(s) when present; fall back to subdivided bbox rectangle
+  let trueBoundary: Point2D[][];
+  let rawDeformedBoundary: Point2D[][];
+  let smoothDeformedBoundary: Point2D[][];
+  if (trueLayers.boundary.length > 0) {
+    trueBoundary = trueLayers.boundary.map((f) => f.points);
+    rawDeformedBoundary = rawDeformedLayers.boundary.map((f) => f.points);
+    smoothDeformedBoundary = smoothDeformedLayers.boundary.map((f) => f.points);
+  } else {
+    const bSteps = 40;
+    const rect: Point2D[] = [];
+    for (let k = 0; k < bSteps; k++) {
+      rect.push({ x: bounds.minX + ((bounds.maxX - bounds.minX) * k) / bSteps, y: bounds.minY });
+    }
+    for (let k = 0; k < bSteps; k++) {
+      rect.push({ x: bounds.maxX, y: bounds.minY + ((bounds.maxY - bounds.minY) * k) / bSteps });
+    }
+    for (let k = 0; k < bSteps; k++) {
+      rect.push({ x: bounds.maxX - ((bounds.maxX - bounds.minX) * k) / bSteps, y: bounds.maxY });
+    }
+    for (let k = 0; k <= bSteps; k++) {
+      rect.push({ x: bounds.minX, y: bounds.maxY - ((bounds.maxY - bounds.minY) * k) / bSteps });
+    }
+    trueBoundary = [rect];
+    rawDeformedBoundary = [rect.map((pt) => rawTps.transform(pt))];
+    smoothDeformedBoundary = [rect.map((pt) => smoothTps.transform(pt))];
+  }
 
   // Transform every landmark through the exact same TPS field as the vector coastlines/roads
   // so landmarks stay strictly anchored to their deformed geography (never detaching across water).

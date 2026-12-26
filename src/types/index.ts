@@ -245,6 +245,7 @@ export interface CityVectorMap {
   fetchedAt: string;
   hasOcean?: boolean;
   layers: {
+    boundary?: MapFeature[];
     landPolygons?: MapFeature[];
     landcover?: MapFeature[];
     coastlines: MapFeature[];
@@ -267,6 +268,7 @@ export interface ProjectedFeature {
 
 export interface ProjectedMapLayers {
   hasOcean?: boolean;
+  boundary: ProjectedFeature[];
   landPolygons: ProjectedFeature[];
   landcover: ProjectedFeature[];
   coastlines: ProjectedFeature[];
@@ -309,10 +311,10 @@ export interface DeformedMapBundle {
   trueLayers: ProjectedMapLayers;
   rawDeformedLayers: ProjectedMapLayers;
   smoothDeformedLayers: ProjectedMapLayers;
-  /** Closed city outer sheet boundary polygon (subdivided & TPS-warped) */
-  trueBoundary: Point2D[];
-  rawDeformedBoundary: Point2D[];
-  smoothDeformedBoundary: Point2D[];
+  /** Closed city outer administrative silhouette polygon(s) (subdivided & TPS-warped) */
+  trueBoundary: Point2D[][];
+  rawDeformedBoundary: Point2D[][];
+  smoothDeformedBoundary: Point2D[][];
   /** D'Arcy Thompson transformation graticule lines (true vs TPS-warped) */
   trueGridLines: Point2D[][];
   rawDeformedGridLines: Point2D[][];
