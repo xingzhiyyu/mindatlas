@@ -369,7 +369,16 @@ export function buildDeformedMapBundle(
   options: { rawLambda?: number; smoothLambda?: number; maxSegmentKm?: number } = {},
 ): DeformedMapBundle {
   const projection = createLocalProjection(city.center.lat, city.center.lng);
-  const maxSegmentKm = options.maxSegmentKm ?? 0.5;
+
+  const [s, w, n, e] = vectorMap.bbox?.length === 4 ? vectorMap.bbox : city.bbox;
+  const sw = projection.project(s, w);
+  const ne = projection.project(n, e);
+  const bounds = { minX: sw.x, maxX: ne.x, minY: sw.y, maxY: ne.y };
+  const span = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY);
+
+  // Adaptive segment subdivision keeps TPS warping fast (<40ms) even on 170km full municipalities
+  const maxSegmentKm =
+    options.maxSegmentKm ?? (span > 110 ? 1.15 : span > 65 ? 0.78 : 0.5);
   const trueLayers = projectVectorMap(vectorMap, projection, maxSegmentKm);
 
   const observed = reconstructedLandmarks.filter((l) => l.constraintLevel !== 'unobserved');
@@ -382,20 +391,14 @@ export function buildDeformedMapBundle(
   const rawTps = new ThinPlateSpline2D(sources, targets, rawLambda);
   const smoothTps = new ThinPlateSpline2D(sources, targets, smoothLambda);
 
-  const [s, w, n, e] = vectorMap.bbox?.length === 4 ? vectorMap.bbox : city.bbox;
-  const sw = projection.project(s, w);
-  const ne = projection.project(n, e);
-  const bounds = { minX: sw.x, maxX: ne.x, minY: sw.y, maxY: ne.y };
-
-  // Build D'Arcy Thompson transformation grid (subdivided regular km mesh)
-  const span = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY);
-  const gridStepKm = span > 80 ? 10 : span > 50 ? 6 : span > 32 ? 4 : 2.5;
+  // Build D'Arcy Thompson transformation grid (subdivided regular km mesh across full municipality)
+  const gridStepKm = span > 125 ? 15 : span > 80 ? 10 : span > 50 ? 6 : span > 32 ? 4 : 2.5;
   const trueGridLines: Point2D[][] = [];
   const xStart = Math.floor(bounds.minX / gridStepKm) * gridStepKm;
   const xEnd = Math.ceil(bounds.maxX / gridStepKm) * gridStepKm;
   const yStart = Math.floor(bounds.minY / gridStepKm) * gridStepKm;
   const yEnd = Math.ceil(bounds.maxY / gridStepKm) * gridStepKm;
-  const samples = 44;
+  const samples = 48;
 
   for (let gx = xStart; gx <= xEnd + 1e-6; gx += gridStepKm) {
     const line: Point2D[] = [];
@@ -457,8 +460,31 @@ export function buildDeformedMapBundle(
     smoothLandmarkPositions[lm.id] = smoothTps.transform(lm.truePos);
   }
 
-  const rawSummary = evaluateJacobianField(rawTps, bounds);
-  const smoothSummary = evaluateJacobianField(smoothTps, bounds);
+  // Evaluate Jacobian diagnostics over the landmark-supported urban core (with margin)
+  // rather than unmeasured mountain/outer counties 80km away from all control points.
+  let cMinX = Infinity;
+  let cMaxX = -Infinity;
+  let cMinY = Infinity;
+  let cMaxY = -Infinity;
+  for (const lm of reconstructedLandmarks) {
+    if (lm.truePos.x < cMinX) cMinX = lm.truePos.x;
+    if (lm.truePos.x > cMaxX) cMaxX = lm.truePos.x;
+    if (lm.truePos.y < cMinY) cMinY = lm.truePos.y;
+    if (lm.truePos.y > cMaxY) cMaxY = lm.truePos.y;
+  }
+  const corePadX = Number.isFinite(cMinX) ? Math.max(2.5, (cMaxX - cMinX) * 0.25) : 0;
+  const corePadY = Number.isFinite(cMinY) ? Math.max(2.5, (cMaxY - cMinY) * 0.25) : 0;
+  const jacBounds = Number.isFinite(cMinX)
+    ? {
+        minX: Math.max(bounds.minX, cMinX - corePadX),
+        maxX: Math.min(bounds.maxX, cMaxX + corePadX),
+        minY: Math.max(bounds.minY, cMinY - corePadY),
+        maxY: Math.min(bounds.maxY, cMaxY + corePadY),
+      }
+    : bounds;
+
+  const rawSummary = evaluateJacobianField(rawTps, jacBounds);
+  const smoothSummary = evaluateJacobianField(smoothTps, jacBounds);
 
   return {
     trueLayers,

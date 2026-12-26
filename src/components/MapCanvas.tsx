@@ -94,15 +94,17 @@ interface MapCanvasProps {
 }
 
 /**
- * Compute shared kilometer bounds across BOTH true and mental coordinates so that
- * side-by-side and overlay views ALWAYS use the exact same geographic scale.
+ * Compute shared kilometer bounds tightly focused on the urban core landmarks
+ * (across BOTH true and observed mental positions) so side-by-side and overlay views
+ * ALWAYS share the exact same 1:1 km scale while opening at a large, legible core scale.
+ * Users can zoom out or click "Full City" to inspect the entire municipal silhouette.
  */
 export function computeSharedViewportBounds(
   landmarks: ReconstructedLandmark[],
   trueLayers: ProjectedMapLayers | null,
-  deformedLayers: ProjectedMapLayers | null,
+  _deformedLayers: ProjectedMapLayers | null,
   trueBoundary?: Point2D[][] | null,
-  deformedBoundary?: Point2D[][] | null,
+  _deformedBoundary?: Point2D[][] | null,
 ): SharedViewportBounds {
   let minX = Infinity;
   let maxX = -Infinity;
@@ -117,42 +119,44 @@ export function computeSharedViewportBounds(
     if (p.y > maxY) maxY = p.y;
   };
 
+  // First compute the true landmark core span to guard against extreme single-point mental outliers
+  let tMinX = Infinity;
+  let tMaxX = -Infinity;
+  let tMinY = Infinity;
+  let tMaxY = -Infinity;
   for (const lm of landmarks) {
     include(lm.truePos);
+    if (lm.truePos.x < tMinX) tMinX = lm.truePos.x;
+    if (lm.truePos.x > tMaxX) tMaxX = lm.truePos.x;
+    if (lm.truePos.y < tMinY) tMinY = lm.truePos.y;
+    if (lm.truePos.y > tMaxY) tMaxY = lm.truePos.y;
+  }
+
+  const coreSpan = Number.isFinite(tMinX) ? Math.max(8, tMaxX - tMinX, tMaxY - tMinY) : 20;
+  const cx = Number.isFinite(tMinX) ? (tMinX + tMaxX) / 2 : 0;
+  const cy = Number.isFinite(tMinY) ? (tMinY + tMaxY) / 2 : 0;
+  const mentalClamp = coreSpan * 1.65;
+
+  for (const lm of landmarks) {
     if (lm.constraintLevel !== 'unobserved') {
-      include(lm.mentalPos);
-    }
-  }
-
-  if (trueBoundary && trueBoundary.length > 0) {
-    for (const ring of trueBoundary) {
-      for (const pt of ring) include(pt);
-    }
-  } else if (trueLayers) {
-    for (const f of [...trueLayers.coastlines, ...trueLayers.roads.slice(0, 60)]) {
-      for (const pt of f.points) include(pt);
-    }
-  }
-
-  // Include reasonable deformed administrative silhouette bounds (clamped against extreme TPS extrapolation)
-  if (Number.isFinite(minX)) {
-    const baseSpan = Math.max(8, maxX - minX, maxY - minY);
-    const cx = (minX + maxX) / 2;
-    const cy = (minY + maxY) / 2;
-    const limit = baseSpan * 1.4;
-    if (deformedBoundary && deformedBoundary.length > 0) {
-      for (const ring of deformedBoundary) {
-        for (const pt of ring) {
-          if (Math.abs(pt.x - cx) < limit && Math.abs(pt.y - cy) < limit) include(pt);
-        }
+      if (
+        Math.abs(lm.mentalPos.x - cx) < mentalClamp &&
+        Math.abs(lm.mentalPos.y - cy) < mentalClamp
+      ) {
+        include(lm.mentalPos);
       }
-    } else if (deformedLayers) {
-      for (const lm of landmarks) {
-        if (lm.constraintLevel !== 'unobserved') {
-          if (Math.abs(lm.mentalPos.x - cx) < limit && Math.abs(lm.mentalPos.y - cy) < limit) {
-            include(lm.mentalPos);
-          }
-        }
+    }
+  }
+
+  // Fallback if no landmarks exist
+  if (!Number.isFinite(minX)) {
+    if (trueBoundary && trueBoundary.length > 0) {
+      for (const ring of trueBoundary) {
+        for (const pt of ring) include(pt);
+      }
+    } else if (trueLayers) {
+      for (const f of [...trueLayers.coastlines, ...trueLayers.roads.slice(0, 60)]) {
+        for (const pt of f.points) include(pt);
       }
     }
   }
@@ -161,8 +165,8 @@ export function computeSharedViewportBounds(
     return { minX: -12, maxX: 12, minY: -10, maxY: 10 };
   }
 
-  const padX = Math.max(1.2, (maxX - minX) * 0.06);
-  const padY = Math.max(1.2, (maxY - minY) * 0.06);
+  const padX = Math.max(2.2, (maxX - minX) * 0.16);
+  const padY = Math.max(2.2, (maxY - minY) * 0.16);
   return {
     minX: minX - padX,
     maxX: maxX + padX,
@@ -180,12 +184,12 @@ function clamp(v: number, lo: number, hi: number): number {
 }
 
 function pickScaleBarKm(pxPerKm: number): number {
-  const candidates = [0.2, 0.5, 1, 2, 5, 10, 20, 50];
+  const candidates = [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
   for (const km of candidates) {
     const px = km * pxPerKm;
-    if (px >= 50 && px <= 135) return km;
+    if (px >= 48 && px <= 135) return km;
   }
-  return pxPerKm > 250 ? 0.2 : 10;
+  return pxPerKm > 250 ? 0.2 : 100;
 }
 
 interface LabelBox {
@@ -348,7 +352,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
       const worldBefore = toWorld(sx, sy);
 
       const zoomFactor = Math.exp(-e.deltaY * 0.0018);
-      const nextZoom = clamp(camera.zoom * zoomFactor, 0.75, 9.0);
+      const nextZoom = clamp(camera.zoom * zoomFactor, 0.12, 9.0);
       const nextPxPerKm = basePxPerKm * nextZoom;
 
       // Keep worldBefore pinned under cursor (sx, sy)
@@ -1216,6 +1220,62 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
   const isZoomedOrPanned =
     Math.abs(camera.zoom - 1) > 0.02 || Math.abs(camera.panX) > 0.05 || Math.abs(camera.panY) > 0.05;
 
+  // Compute exact synchronized camera to fit the entire administrative municipality
+  const fullCityCamera = useMemo<MapCamera | null>(() => {
+    if (!trueBoundary || trueBoundary.length === 0) return null;
+    let fMinX = Infinity;
+    let fMaxX = -Infinity;
+    let fMinY = Infinity;
+    let fMaxY = -Infinity;
+    const include = (p: Point2D) => {
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+      if (p.x < fMinX) fMinX = p.x;
+      if (p.x > fMaxX) fMaxX = p.x;
+      if (p.y < fMinY) fMinY = p.y;
+      if (p.y > fMaxY) fMaxY = p.y;
+    };
+    for (const ring of trueBoundary) {
+      for (const pt of ring) include(pt);
+    }
+    if (!Number.isFinite(fMinX)) return null;
+    const trueSpan = Math.max(10, fMaxX - fMinX, fMaxY - fMinY);
+    const tcx = (fMinX + fMaxX) / 2;
+    const tcy = (fMinY + fMaxY) / 2;
+    if (deformedBoundary && deformedBoundary.length > 0) {
+      const lim = trueSpan * 1.45;
+      for (const ring of deformedBoundary) {
+        for (const pt of ring) {
+          if (Math.abs(pt.x - tcx) < lim && Math.abs(pt.y - tcy) < lim) include(pt);
+        }
+      }
+    }
+    const padX = (fMaxX - fMinX) * 0.06;
+    const padY = (fMaxY - fMinY) * 0.06;
+    const fullW = Math.max(1, fMaxX - fMinX + padX * 2);
+    const fullH = Math.max(1, fMaxY - fMinY + padY * 2);
+    const baseW = Math.max(1, viewportBounds.maxX - viewportBounds.minX);
+    const baseH = Math.max(1, viewportBounds.maxY - viewportBounds.minY);
+    const fitZoom = clamp(Math.min(baseW / fullW, baseH / fullH), 0.12, 1.0);
+    const baseCx = (viewportBounds.minX + viewportBounds.maxX) / 2;
+    const baseCy = (viewportBounds.minY + viewportBounds.maxY) / 2;
+    return {
+      zoom: fitZoom,
+      panX: (fMinX + fMaxX) / 2 - baseCx,
+      panY: (fMinY + fMaxY) / 2 - baseCy,
+    };
+  }, [trueBoundary, deformedBoundary, viewportBounds]);
+
+  const isAtFullCity = Boolean(
+    fullCityCamera &&
+      Math.abs(camera.zoom - fullCityCamera.zoom) < 0.04 &&
+      Math.abs(camera.panX - fullCityCamera.panX) < 1.5 &&
+      Math.abs(camera.panY - fullCityCamera.panY) < 1.5,
+  );
+  const fullCityLabel =
+    locale === 'en' ? 'Full' : locale === 'ja' ? '全域' : '全市';
+  const coreLabel =
+    locale === 'en' ? 'Core' : locale === 'ja' ? '都心' : '核心';
+
   return (
     <div ref={wrapRef} className="map-canvas-wrap">
       <canvas
@@ -1237,13 +1297,13 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
         }}
       />
 
-      {/* Minimal zoom / reset cartographic controls */}
+      {/* Minimal zoom / core-vs-full-city cartographic controls */}
       <div className="map-zoom-controls" aria-label="Map zoom controls">
         <button
           type="button"
           className="map-zoom-btn"
           title="Zoom in"
-          onClick={() => setCamera({ ...camera, zoom: clamp(camera.zoom * 1.35, 0.75, 6.5) })}
+          onClick={() => setCamera({ ...camera, zoom: clamp(camera.zoom * 1.35, 0.12, 9.0) })}
         >
           <Plus size={13} />
         </button>
@@ -1251,15 +1311,25 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(function Ma
           type="button"
           className="map-zoom-btn"
           title="Zoom out"
-          onClick={() => setCamera({ ...camera, zoom: clamp(camera.zoom / 1.35, 0.75, 6.5) })}
+          onClick={() => setCamera({ ...camera, zoom: clamp(camera.zoom / 1.35, 0.12, 9.0) })}
         >
           <Minus size={13} />
         </button>
-        {isZoomedOrPanned && (
+        {fullCityCamera && fullCityCamera.zoom < 0.92 && (
+          <button
+            type="button"
+            className={`map-zoom-btn map-zoom-text-btn ${isAtFullCity ? 'active' : ''}`}
+            title={isAtFullCity ? coreLabel : fullCityLabel}
+            onClick={() => setCamera(isAtFullCity ? DEFAULT_CAMERA : fullCityCamera)}
+          >
+            {isAtFullCity ? coreLabel : fullCityLabel}
+          </button>
+        )}
+        {isZoomedOrPanned && !isAtFullCity && (
           <button
             type="button"
             className="map-zoom-btn"
-            title="Reset view"
+            title={coreLabel}
             onClick={() => setCamera(DEFAULT_CAMERA)}
           >
             <Maximize2 size={12} />

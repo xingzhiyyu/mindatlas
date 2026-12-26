@@ -106,50 +106,56 @@ CITY_SPECS = {
         "min_water_area": 0.00004,
     },
     "tokyo": {
-        "has_ocean": True,  # Keep Tokyo Bay blue around Odaiba/Toyosu/Haneda inside ward borders
+        "has_ocean": True,  # Full Mainland Tokyo Metropolis (23 wards + Tama 26 cities + 3 towns + 1 village)
         "clip_boundary_to_land": False,
-        "keep_box": [35.47, 139.51, 35.83, 139.93],
-        "simplify_admin": 0.00065,
-        "simplify_detail": 0.0006,
+        "keep_box": [35.47, 138.93, 35.91, 139.93],
+        "cache_ver": "v2",
+        "simplify_admin": 0.0011,
+        "simplify_detail": 0.0009,
         "relations": [
-            1761742, 1758897, 1761717, 1758858, 1758878, 1758888, 1758891,
-            3554015, 3554304, 1758936, 1758947, 1759474, 1759477, 1543056,
-            1543055, 1759506, 1760038, 1760040, 1760078, 1760119, 1760124,
-            1761718, 1761743,
-            1761804,  # Musashino-shi (contains Kichijoji landmark immediately west of Suginami)
+            1543055, 1543056, 1758858, 1758878, 1758888, 1758891, 1758897,
+            1758936, 1758947, 1759474, 1759475, 1759477, 1759506, 1760038,
+            1760040, 1760078, 1760119, 1760124, 1761717, 1761718, 1761742,
+            1761743, 1761771, 1761804, 1761820, 1761834, 3554015, 3554304,
+            3807613, 5100276, 5299311, 5301344, 5301345, 5301346, 5301559,
+            5301639, 5301640, 5301641, 5301642, 5301643, 5301789, 5301790,
+            5302157, 5302158, 5302159, 5302160, 5302161, 5302326, 5302327,
+            5302328, 5302329, 5302330, 5303898,
         ],
         "road_kinds": "motorway|trunk",
-        "min_road_span": 0.005,
-        "max_roads": 480,
-        "min_park_area": 0.000012,
-        "min_water_area": 0.00002,
+        "min_road_span": 0.007,
+        "max_roads": 640,
+        "min_park_area": 0.000018,
+        "min_water_area": 0.00003,
     },
     "osaka": {
-        "has_ocean": True,  # Keep Osaka Bay blue around USJ/Kaiyukan/Yumeshima/Sakishima inside ward borders
+        "has_ocean": True,  # Full Osaka Prefecture (all 43 municipalities incl. Osaka City, Sakai, Kansai Airport)
         "clip_boundary_to_land": False,
-        "keep_box": [34.53, 135.30, 34.84, 135.62],
-        "simplify_admin": 0.0006,
-        "simplify_detail": 0.00055,
+        "keep_box": [34.26, 135.02, 35.06, 135.76],
+        "cache_ver": "v2",
+        "simplify_admin": 0.0011,
+        "simplify_detail": 0.0009,
         "relations": [
-            # All 24 Wards of Osaka City
-            358675, 358676, 358678, 358679, 358680, 358681, 358682, 358683,
-            358684, 358695, 358707, 358708, 358709, 358710, 358722, 358727,
-            358733, 358734, 358735, 358736, 358737, 358742, 358743, 358744,
-            # Immediately adjacent landmark municipalities (Toyonaka, Esaka/Suita, Sakai-higashi/Sakai-ku)
-            358672, 358673, 358760,
+            357786, 357789, 357872, 357873, 357884, 358609, 358662, 358663,
+            358672, 358673, 358674, 358685, 358686, 358690, 358691, 358692,
+            358693, 358694, 358696, 358711, 358752, 358753, 358754, 358755,
+            358759, 358768, 358769, 358774, 358776, 358785, 358786, 358789,
+            358794, 358795, 359195, 359218, 359219, 359221, 359250, 359251,
+            359252, 359253, 359259,
         ],
         "road_kinds": "motorway|trunk",
-        "min_road_span": 0.0045,
-        "max_roads": 420,
-        "min_park_area": 0.00001,
-        "min_water_area": 0.000018,
+        "min_road_span": 0.006,
+        "max_roads": 580,
+        "min_park_area": 0.000016,
+        "min_water_area": 0.000025,
     },
     "beijing": {
         "has_ocean": False,
         "clip_boundary_to_land": False,
-        "keep_box": [39.43, 116.03, 40.18, 116.96],  # Excludes Xicheng Tianjin farm enclave
-        "simplify_admin": 0.001,
-        "simplify_detail": 0.00095,
+        "keep_box": [39.43, 115.40, 41.07, 117.52],  # All 16 Beijing districts (excludes Xicheng Tianjin enclave)
+        "cache_ver": "v2",
+        "simplify_admin": 0.0018,
+        "simplify_detail": 0.0014,
         "relations": [
             288600,   # 东城区
             568660,   # 西城区
@@ -157,21 +163,30 @@ CITY_SPECS = {
             5505984,  # 海淀区
             2988946,  # 丰台区
             5505985,  # 石景山区
-            2988902,  # 通州区 (通州北苑)
-            2988895,  # 大兴区 (亦庄)
+            2988902,  # 通州区
+            2988895,  # 大兴区
+            2988894,  # 昌平区
+            2988901,  # 顺义区
+            2988898,  # 门头沟区
+            2988896,  # 房山区
+            2988897,  # 怀柔区
+            2988899,  # 密云区
+            2988900,  # 平谷区
+            2988903,  # 延庆区
         ],
         "road_kinds": "motorway|trunk",
-        "min_road_span": 0.007,
-        "max_roads": 560,
-        "min_park_area": 0.000025,
-        "min_water_area": 0.00003,
+        "min_road_span": 0.01,
+        "max_roads": 700,
+        "min_park_area": 0.00003,
+        "min_water_area": 0.00004,
     },
     "guangzhou": {
         "has_ocean": False,
         "clip_boundary_to_land": False,
-        "keep_box": [22.84, 113.13, 23.45, 113.62],
-        "simplify_admin": 0.0009,
-        "simplify_detail": 0.00085,
+        "keep_box": [22.54, 112.94, 23.95, 114.07],  # All 11 Guangzhou districts
+        "cache_ver": "v2",
+        "simplify_admin": 0.0015,
+        "simplify_detail": 0.0012,
         "relations": [
             3987394,  # 越秀区
             3287615,  # 海珠区
@@ -180,33 +195,51 @@ CITY_SPECS = {
             3987393,  # 白云区
             3987437,  # 黄埔区
             3287618,  # 番禺区
+            3287616,  # 花都区
+            3287345,  # 南沙区
+            3287298,  # 从化区
+            3287299,  # 增城区
         ],
         "road_kinds": "motorway|trunk",
-        "min_road_span": 0.006,
-        "max_roads": 520,
-        "min_park_area": 0.00002,
-        "min_water_area": 0.00003,
+        "min_road_span": 0.009,
+        "max_roads": 650,
+        "min_park_area": 0.000028,
+        "min_water_area": 0.00004,
     },
     "chengdu": {
         "has_ocean": False,
         "clip_boundary_to_land": False,
-        "keep_box": [30.22, 103.70, 30.98, 104.28],
-        "simplify_admin": 0.0009,
-        "simplify_detail": 0.00085,
+        "keep_box": [30.08, 102.98, 31.45, 104.91],  # All 20 Chengdu districts/counties/cities
+        "cache_ver": "v2",
+        "simplify_admin": 0.0018,
+        "simplify_detail": 0.0014,
         "relations": [
             4734760,  # 锦江区
             4734707,  # 青羊区
             3579975,  # 金牛区
             4734743,  # 武侯区
             4734807,  # 成华区
-            2791690,  # 双流区 (双流机场 / 天府软件园 / 华阳 / 金融城南)
-            3581605,  # 郫都区 (犀浦)
+            2791742,  # 龙泉驿区
+            3581622,  # 青白江区
+            3581618,  # 新都区
+            3581602,  # 温江区
+            2791690,  # 双流区
+            3581605,  # 郫都区
+            2791692,  # 新津区
+            2788721,  # 简阳市
+            2110257,  # 都江堰市
+            2791685,  # 彭州市
+            2791689,  # 邛崃市
+            2791680,  # 崇州市
+            2791682,  # 金堂县
+            2791681,  # 大邑县
+            2110259,  # 蒲江县
         ],
         "road_kinds": "motorway|trunk",
-        "min_road_span": 0.006,
-        "max_roads": 480,
-        "min_park_area": 0.00002,
-        "min_water_area": 0.000025,
+        "min_road_span": 0.01,
+        "max_roads": 680,
+        "min_park_area": 0.00003,
+        "min_water_area": 0.00004,
     },
 }
 
@@ -372,7 +405,7 @@ def line_to_features(geom, name, kind, simplify_eps, min_len=0.003, color=None):
     return out
 
 
-def build_coastal_land_geom(bbox, city_id):
+def build_coastal_land_geom(bbox, city_id, cache_prefix=""):
     """
     Fetch OSM natural=coastline ways in padded bbox and reconstruct valid shapely
     land MultiPolygon using OSM's land-on-left orientation.
@@ -385,7 +418,7 @@ def build_coastal_land_geom(bbox, city_id):
     way["natural"="coastline"]({ps:.4f},{pw:.4f},{pn:.4f},{pe:.4f});
     out geom qt;
     """
-    res = query_overpass(ql, timeout=85, cache_key=f"{city_id}_coastline")
+    res = query_overpass(ql, timeout=85, cache_key=f"{cache_prefix}{city_id}_coastline")
     raw_ways = []
     for el in res.get("elements", []):
         if el.get("type") == "way" and el.get("geometry"):
@@ -543,13 +576,14 @@ def load_landmarks_from_ts():
 
 
 def fetch_admin_boundaries(city_id, spec):
+    cp = f"{spec.get('cache_ver')}_" if spec.get("cache_ver") else ""
     rel_ids = ",".join(str(r) for r in spec["relations"])
     ql = f"""
-    [out:json][timeout:75];
+    [out:json][timeout:85];
     relation(id:{rel_ids});
     out geom qt;
     """
-    res = query_overpass(ql, timeout=95, cache_key=f"{city_id}_admin_rels")
+    res = query_overpass(ql, timeout=105, cache_key=f"{cp}{city_id}_admin_rels")
     s, w, n, e = spec["keep_box"]
     keep_geom = box(w, s, e, n)
 
@@ -580,7 +614,7 @@ def fetch_admin_boundaries(city_id, spec):
     land_geom = None
     if spec["has_ocean"] or spec["clip_boundary_to_land"]:
         print(f"  Fetching coastline land polygons for {city_id}...")
-        land_geom = build_coastal_land_geom([miny, minx, maxy, maxx], city_id)
+        land_geom = build_coastal_land_geom([miny, minx, maxy, maxx], city_id, cache_prefix=cp)
 
     if spec["clip_boundary_to_land"] and land_geom is not None:
         # Intersect administrative boundaries with real coastline land polygons (e.g., Shanghai & Shenzhen)
@@ -606,6 +640,7 @@ def fetch_admin_boundaries(city_id, spec):
 
 
 def fetch_detail_layers(city_id, spec, city_boundary, city_land_geom):
+    cp = f"{spec.get('cache_ver')}_" if spec.get("cache_ver") else ""
     minx, miny, maxx, maxy = city_boundary.bounds
     bbox_str = f"{miny:.4f},{minx:.4f},{maxy:.4f},{maxx:.4f}"
     eps = spec["simplify_detail"]
@@ -613,17 +648,17 @@ def fetch_detail_layers(city_id, spec, city_boundary, city_land_geom):
     # 1. Coastlines + Rivers + Wide Water Bodies (ways & relations)
     print(f"  [1/4] Fetching water & coastlines ({bbox_str})...")
     q_water = f"""
-    [out:json][timeout:75];
+    [out:json][timeout:85];
     (
       way["natural"="coastline"]({bbox_str});
       way["waterway"="river"]["name"]({bbox_str});
-      way["natural"="water"]["water"~"^(river|lake|reservoir|lagoon|canal)$"]({bbox_str});
+      way["natural"="water"]["water"~"^(river|lake|reservoir|lagoon|canal)$"]["name"]({bbox_str});
       way["natural"="water"]["name"]({bbox_str});
-      relation["natural"="water"]["water"~"^(river|lake|reservoir)$"]({bbox_str});
+      relation["natural"="water"]["water"~"^(river|lake|reservoir)$"]["name"]({bbox_str});
     );
     out geom qt;
     """
-    res_w = query_overpass(q_water, timeout=95, cache_key=f"{city_id}_water_full")
+    res_w = query_overpass(q_water, timeout=105, cache_key=f"{cp}{city_id}_water_full")
 
     coastlines_feats = []
     river_feats = []
@@ -656,11 +691,11 @@ def fetch_detail_layers(city_id, spec, city_boundary, city_land_geom):
         water_body_feats.extend(poly_to_features(pg, name, "water", eps * 1.05, min_area=spec["min_water_area"]))
 
     water_body_feats.sort(key=lambda f: f["_area"], reverse=True)
-    water_body_feats = water_body_feats[:180]
+    water_body_feats = water_body_feats[:220]
     river_feats.sort(key=lambda f: f["_len"], reverse=True)
-    river_feats = river_feats[:260]
+    river_feats = river_feats[:340]
     coastlines_feats.sort(key=lambda f: f["_len"], reverse=True)
-    coastlines_feats = coastlines_feats[:380]
+    coastlines_feats = coastlines_feats[:420]
 
     # 2. Roads (motorway + trunk + optional primary)
     print(f"  [2/4] Fetching roads ({spec['road_kinds']})...")
@@ -669,7 +704,7 @@ def fetch_detail_layers(city_id, spec, city_boundary, city_land_geom):
     way["highway"~"^({spec['road_kinds']})$"]["name"]({bbox_str});
     out geom qt;
     """
-    res_r = query_overpass(q_roads, timeout=95, cache_key=f"{city_id}_roads_full")
+    res_r = query_overpass(q_roads, timeout=105, cache_key=f"{cp}{city_id}_roads_full")
     # Merge contiguous road segments by (kind, name) so highways render continuously and compactly
     roads_by_key = {}
     for el in res_r.get("elements", []):
@@ -697,17 +732,17 @@ def fetch_detail_layers(city_id, spec, city_boundary, city_land_geom):
     # 3. Parks & Landcover (forest, commercial, campus, industrial)
     print(f"  [3/4] Fetching parks & landcover...")
     q_lc = f"""
-    [out:json][timeout:75];
+    [out:json][timeout:85];
     (
       way["leisure"="park"]["name"]({bbox_str});
-      way["landuse"~"^(forest|commercial|retail|industrial)$"]({bbox_str});
-      way["natural"="wood"]({bbox_str});
-      way["amenity"="university"]({bbox_str});
-      way["aeroway"="aerodrome"]({bbox_str});
+      way["landuse"~"^(forest|commercial|retail|industrial)$"]["name"]({bbox_str});
+      way["natural"="wood"]["name"]({bbox_str});
+      way["amenity"="university"]["name"]({bbox_str});
+      way["aeroway"="aerodrome"]["name"]({bbox_str});
     );
     out geom qt;
     """
-    res_lc = query_overpass(q_lc, timeout=95, cache_key=f"{city_id}_landcover_full")
+    res_lc = query_overpass(q_lc, timeout=105, cache_key=f"{cp}{city_id}_landcover_full")
     park_feats = []
     lc_buckets = {"forest": [], "commercial": [], "campus": [], "industrial": []}
     lc_clip = city_land_geom if city_land_geom is not None else city_boundary
@@ -746,9 +781,9 @@ def fetch_detail_layers(city_id, spec, city_boundary, city_land_geom):
             lc_buckets[k].extend(poly_to_features(poly, name, k, eps * 1.25, min_area=spec["min_park_area"]))
 
     park_feats.sort(key=lambda f: f["_area"], reverse=True)
-    park_feats = park_feats[:180]
+    park_feats = park_feats[:220]
     landcover_feats = []
-    lc_caps = {"forest": 110, "commercial": 85, "campus": 55, "industrial": 80}
+    lc_caps = {"forest": 130, "commercial": 95, "campus": 65, "industrial": 90}
     for k, cap in lc_caps.items():
         b = lc_buckets[k]
         b.sort(key=lambda f: f["_area"], reverse=True)
@@ -763,7 +798,7 @@ def fetch_detail_layers(city_id, spec, city_boundary, city_land_geom):
     );
     out geom qt;
     """
-    res_m = query_overpass(q_metro, timeout=105, cache_key=f"{city_id}_metro_full")
+    res_m = query_overpass(q_metro, timeout=115, cache_key=f"{cp}{city_id}_metro_full")
     metro_groups = {}
     for el in res_m.get("elements", []):
         if el.get("type") != "relation":
@@ -813,7 +848,7 @@ def fetch_detail_layers(city_id, spec, city_boundary, city_land_geom):
                 break
         if not dup:
             dedup_rail.append(rf)
-    rail_feats = dedup_rail[:180]
+    rail_feats = dedup_rail[:220]
 
     # Strip temporary sorting keys
     for lst in (coastlines_feats, river_feats, water_body_feats, road_feats, park_feats, landcover_feats, rail_feats):
