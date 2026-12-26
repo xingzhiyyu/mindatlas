@@ -9,7 +9,7 @@ import {
   Share2,
   UploadCloud,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getPresentMetroLines } from '../data/metroColors';
 import { formatInsight } from '../i18n/reportText';
 import type { Translations } from '../i18n/translations';
@@ -21,6 +21,7 @@ import type {
   MapTheme,
   SolverMode,
 } from '../types';
+import { drawMorphVideoFrame, type PosterFormat } from '../utils/sharePoster';
 import {
   DEFAULT_CAMERA,
   MapCanvas,
@@ -29,6 +30,7 @@ import {
   type MapCanvasHandle,
 } from './MapCanvas';
 import { ScatterPlot } from './ScatterPlot';
+import { ShareStudioModal } from './ShareStudioModal';
 import { TriangleDiagram } from './TriangleDiagram';
 
 interface ResultsViewProps {
@@ -79,6 +81,9 @@ export function ResultsView({
   const [camera, setCamera] = useState<MapCamera>(DEFAULT_CAMERA);
   const [hoveredLandmarkId, setHoveredLandmarkId] = useState<string | null>(null);
   const [copiedNotice, setCopiedNotice] = useState(false);
+  const [shareStudioOpen, setShareStudioOpen] = useState(false);
+  const [isRecordingVideo, setIsRecordingVideo] = useState(false);
+  const [recordProgressPct, setRecordProgressPct] = useState(0);
 
   // Reset synchronized camera when switching city
   useEffect(() => {
@@ -88,6 +93,8 @@ export function ResultsView({
 
   const leftMapRef = useRef<MapCanvasHandle | null>(null);
   const rightMapRef = useRef<MapCanvasHandle | null>(null);
+  const getTrueMapCanvas = useCallback(() => leftMapRef.current?.getCanvas() ?? null, []);
+  const getMentalMapCanvas = useCallback(() => rightMapRef.current?.getCanvas() ?? null, []);
 
   // Smooth morph playback animation
   useEffect(() => {
@@ -209,61 +216,116 @@ export function ResultsView({
     }
   };
 
-  const handleExportPng = () => {
-    const cRight = rightMapRef.current?.getCanvas();
-    const cLeft = leftMapRef.current?.getCanvas();
-    const source = cRight ?? cLeft;
+  const videoSupported =
+    typeof window !== 'undefined' &&
+    typeof MediaRecorder !== 'undefined' &&
+    typeof HTMLCanvasElement !== 'undefined' &&
+    'captureStream' in HTMLCanvasElement.prototype;
+
+  const handleOpenShareStudio = () => {
+    setIsPlaying(false);
+    setMorphPct(100);
+    // Allow 1 animation frame so the mental map canvas is guaranteed at 100% before snapshotting
+    requestAnimationFrame(() => setShareStudioOpen(true));
+  };
+
+  const handleRecordMorphVideo = (format: PosterFormat) => {
+    if (!videoSupported || isRecordingVideo) return;
+    const source = rightMapRef.current?.getCanvas();
     if (!source) return;
 
-    const exportCanvas = document.createElement('canvas');
-    const pad = 40;
-    const headerH = 88;
-    const footerH = 44;
+    const prevMorph = morphPct;
+    setIsPlaying(false);
+    setIsRecordingVideo(true);
+    setRecordProgressPct(0);
 
-    if (compareMode === 'side-by-side' && cLeft && cRight) {
-      exportCanvas.width = cLeft.width + cRight.width + pad * 3;
-      exportCanvas.height = Math.max(cLeft.height, cRight.height) + headerH + footerH + pad;
-    } else {
-      exportCanvas.width = source.width + pad * 2;
-      exportCanvas.height = source.height + headerH + footerH + pad;
+    const isPortrait = format === 'portrait-3x4';
+    const recCanvas = document.createElement('canvas');
+    recCanvas.width = isPortrait ? 900 : 1280;
+    recCanvas.height = isPortrait ? 1200 : 720;
+    const recCtx = recCanvas.getContext('2d');
+    if (!recCtx) {
+      setIsRecordingVideo(false);
+      return;
     }
 
-    const ctx = exportCanvas.getContext('2d');
-    if (!ctx) return;
-    ctx.fillStyle = '#f9f7f2';
-    ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    const mimeCandidates = [
+      'video/mp4;codecs=avc1.42E01E',
+      'video/mp4',
+      'video/webm;codecs=vp9',
+      'video/webm;codecs=vp8',
+      'video/webm',
+    ];
+    const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
+    const stream = recCanvas.captureStream(30);
+    const recorder = chosenMime
+      ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: 4_500_000 })
+      : new MediaRecorder(stream);
 
-    ctx.fillStyle = '#1a1b1e';
-    ctx.font = '600 28px Georgia, serif';
-    ctx.fillText(`MindAtlas — ${city.name[locale]}`, pad, 42);
-    ctx.fillStyle = '#5a5e66';
-    ctx.font = '14px monospace';
-    ctx.fillText(
-      `Scale ${reconstruction.overallScaleFactor.toFixed(2)}x  |  Stress-1 ${reconstruction.stress1.toFixed(3)}  |  MAE ${reconstruction.meanAbsErrorKm.toFixed(2)} km  |  Violations ${embeddability.violatedTriangles.length}/${embeddability.observedTrianglesCount}`,
-      pad,
-      68,
-    );
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = (ev) => {
+      if (ev.data.size > 0) chunks.push(ev.data);
+    };
+    recorder.onstop = () => {
+      const ext = chosenMime.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(chunks, { type: chosenMime || 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mindatlas-${city.id}-morph-${isPortrait ? '3x4' : '16x9'}.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      setMorphPct(prevMorph);
+      setIsRecordingVideo(false);
+      setRecordProgressPct(0);
+    };
 
-    if (compareMode === 'side-by-side' && cLeft && cRight) {
-      ctx.drawImage(cLeft, pad, headerH);
-      ctx.drawImage(cRight, cLeft.width + pad * 2, headerH);
-    } else {
-      ctx.drawImage(source, pad, headerH);
-    }
+    recorder.start(120);
 
-    ctx.fillStyle = '#8a8d93';
-    ctx.font = '12px sans-serif';
-    ctx.fillText(
-      'Map data: © OpenStreetMap contributors (ODbL 1.0) · MindAtlas Cognitive Cartography',
-      pad,
-      exportCanvas.height - 18,
-    );
+    // 6.2s editorial loop: 0->100 (2.4s ease-in-out) + hold 100 (1.5s) + 100->0 (1.8s) + hold 0 (0.5s)
+    const totalMs = 6200;
+    const startTs = performance.now();
+    const easeInOut = (u: number) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
 
-    const url = exportCanvas.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `mindatlas-${city.id}.png`;
-    a.click();
+    const step = (now: number) => {
+      const elapsed = now - startTs;
+      let pct = 0;
+      if (elapsed < 2400) {
+        pct = easeInOut(elapsed / 2400) * 100;
+      } else if (elapsed < 3900) {
+        pct = 100;
+      } else if (elapsed < 5700) {
+        pct = (1 - easeInOut((elapsed - 3900) / 1800)) * 100;
+      } else {
+        pct = 0;
+      }
+
+      setMorphPct(Math.round(pct));
+      setRecordProgressPct(Math.min(100, Math.round((elapsed / totalMs) * 100)));
+
+      const liveSrc = rightMapRef.current?.getCanvas();
+      if (liveSrc) {
+        drawMorphVideoFrame(
+          recCtx,
+          recCanvas.width,
+          recCanvas.height,
+          liveSrc,
+          city,
+          locale,
+          pct,
+          reconstruction.overallScaleFactor,
+        );
+      }
+
+      if (elapsed < totalMs) {
+        requestAnimationFrame(step);
+      } else {
+        recorder.stop();
+        stream.getTracks().forEach((tr) => tr.stop());
+      }
+    };
+
+    requestAnimationFrame(step);
   };
 
   const primaryDiagText =
@@ -317,9 +379,9 @@ export function ResultsView({
                 <Share2 size={15} />
                 {copiedNotice ? t.copiedShareLink : t.shareReport}
               </button>
-              <button type="button" className="btn-secondary" onClick={handleExportPng}>
+              <button type="button" className="btn-secondary" onClick={handleOpenShareStudio}>
                 <Download size={15} />
-                {t.exportPng}
+                {locale === 'en' ? 'Poster / Video' : locale === 'ja' ? 'ポスター / 動画' : '海报 / 动画'}
               </button>
               <button type="button" className="btn-ghost" onClick={onRestart}>
                 <RotateCcw size={14} />
@@ -867,6 +929,22 @@ export function ResultsView({
           </div>
         </div>
       </section>
+
+      <ShareStudioModal
+        open={shareStudioOpen}
+        onClose={() => setShareStudioOpen(false)}
+        city={city}
+        locale={locale}
+        reconstruction={reconstruction}
+        embeddability={embeddability}
+        report={report}
+        getTrueMapCanvas={getTrueMapCanvas}
+        getMentalMapCanvas={getMentalMapCanvas}
+        onRecordVideo={handleRecordMorphVideo}
+        isRecordingVideo={isRecordingVideo}
+        recordProgressPct={recordProgressPct}
+        videoSupported={videoSupported}
+      />
     </main>
   );
 }

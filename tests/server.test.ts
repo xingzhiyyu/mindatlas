@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getCityCounts, getDb, listSessionsForCity, saveAnonymousSession } from '../server/db';
+import { SlidingWindowRateLimiter, validateSessionObservations } from '../server/rateLimit';
 
 describe('SQLite anonymous session storage', () => {
   it('saves, updates, and lists anonymous cognitive cartography sessions', () => {
@@ -83,5 +84,37 @@ describe('SQLite anonymous session storage', () => {
     expect(updated.length).toBe(1);
     expect(updated[0].observations.length).toBe(3);
     expect(getCityCounts(db)['hong-kong']).toBe(1);
+  });
+
+  it('enforces sliding-window IP rate limits and validates observations', () => {
+    const limiter = new SlidingWindowRateLimiter([{ windowMs: 60_000, maxRequests: 2 }]);
+    expect(limiter.check('1.2.3.4', 1000).allowed).toBe(true);
+    expect(limiter.check('1.2.3.4', 2000).allowed).toBe(true);
+    const blocked = limiter.check('1.2.3.4', 3000);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSec).toBeGreaterThan(0);
+    // Different IP is unaffected; original IP resets after window
+    expect(limiter.check('5.6.7.8', 3000).allowed).toBe(true);
+    expect(limiter.check('1.2.3.4', 65_000).allowed).toBe(true);
+
+    const validIds = new Set(['central', 'mong-kok']);
+    expect(
+      validateSessionObservations(
+        [{ landmarkA: 'central', landmarkB: 'mong-kok', estimatedKm: 4.5, status: 'answered' }],
+        validIds,
+      ).ok,
+    ).toBe(true);
+    expect(
+      validateSessionObservations(
+        [{ landmarkA: 'central', landmarkB: 'central', estimatedKm: 4.5, status: 'answered' }],
+        validIds,
+      ).ok,
+    ).toBe(false);
+    expect(
+      validateSessionObservations(
+        [{ landmarkA: 'central', landmarkB: 'mong-kok', estimatedKm: 9999, status: 'answered' }],
+        validIds,
+      ).ok,
+    ).toBe(false);
   });
 });

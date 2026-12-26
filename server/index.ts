@@ -12,16 +12,28 @@ import {
   saveAnonymousSession,
   type SaveSessionPayload,
 } from './db';
+import { SlidingWindowRateLimiter, validateSessionObservations } from './rateLimit';
 
 const PORT = Number(process.env.PORT ?? 3001);
 const app = express();
 
+// Trust single reverse-proxy hop (Nginx) so req.ip reflects real visitor IP
+app.set('trust proxy', 1);
 app.use(cors());
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '512kb' }));
 
 const VALID_CITIES = new Set<string>(Object.keys(CITIES));
+const LANDMARK_IDS_BY_CITY = new Map<string, Set<string>>(
+  Object.values(CITIES).map((c) => [c.id, new Set(c.landmarks.map((l) => l.id))]),
+);
 const VALID_FAMILIARITY = new Set<FamiliarityLevel>(['visitor', 'occasional', 'familiar', 'local']);
 const VALID_TRANSPORT = new Set<TransportMode>(['transit', 'driving', 'walking_cycling', 'mixed']);
+
+// Prevent viral-traffic spam while allowing normal multi-city & continue-answering sessions
+const sessionSubmitLimiter = new SlidingWindowRateLimiter([
+  { windowMs: 10 * 60 * 1000, maxRequests: 8 },
+  { windowMs: 60 * 60 * 1000, maxRequests: 24 },
+]);
 
 const db = getDb();
 
@@ -31,8 +43,19 @@ app.get('/api/health', (_req, res) => {
 
 app.post('/api/sessions', (req, res) => {
   try {
+    const clientKey = req.ip || req.socket.remoteAddress || 'unknown';
+    const rl = sessionSubmitLimiter.check(clientKey);
+    if (!rl.allowed) {
+      res.setHeader('Retry-After', String(rl.retryAfterSec));
+      res.status(429).json({
+        error: 'Too many submissions from this IP. Please try again later.',
+        retryAfterSec: rl.retryAfterSec,
+      });
+      return;
+    }
+
     const body = req.body as Partial<SaveSessionPayload>;
-    if (!body || typeof body.sessionId !== 'string' || body.sessionId.length < 6) {
+    if (!body || typeof body.sessionId !== 'string' || body.sessionId.length < 6 || body.sessionId.length > 128) {
       res.status(400).json({ error: 'Invalid sessionId' });
       return;
     }
@@ -48,8 +71,10 @@ app.post('/api/sessions', (req, res) => {
       res.status(400).json({ error: 'Invalid transportMode' });
       return;
     }
-    if (!Array.isArray(body.observations) || body.observations.length === 0) {
-      res.status(400).json({ error: 'observations array is required' });
+    const validLandmarks = LANDMARK_IDS_BY_CITY.get(body.cityId)!;
+    const obsCheck = validateSessionObservations(body.observations, validLandmarks);
+    if (!obsCheck.ok) {
+      res.status(400).json({ error: obsCheck.error });
       return;
     }
 
@@ -59,7 +84,7 @@ app.post('/api/sessions', (req, res) => {
       familiarity: body.familiarity,
       longTermResident: Boolean(body.longTermResident),
       transportMode: body.transportMode,
-      observations: body.observations,
+      observations: body.observations!,
     });
 
     res.status(201).json({ saved: true, sessionId: body.sessionId });

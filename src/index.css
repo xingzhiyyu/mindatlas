@@ -815,6 +815,96 @@ a:hover {
   color: var(--bg-paper);
 }
 
+/* Share Studio archival modal */
+.share-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(24, 26, 31, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.share-modal-panel {
+  width: min(920px, 100%);
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-paper);
+  border: 1px solid var(--rule-strong);
+  box-shadow: 0 24px 64px rgba(18, 20, 24, 0.24);
+  overflow: hidden;
+}
+
+.share-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.share-modal-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-linen);
+}
+
+.share-modal-preview {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9e4d9;
+}
+
+.share-poster-img {
+  display: block;
+  max-width: 100%;
+  box-shadow: 0 12px 36px rgba(24, 26, 31, 0.18);
+  border: 1px solid rgba(136, 128, 114, 0.35);
+}
+
+.share-poster-img.portrait-3x4 {
+  max-height: min(62vh, 620px);
+  width: auto;
+}
+
+.share-poster-img.landscape-16x9 {
+  max-height: min(56vh, 480px);
+  width: auto;
+}
+
+.share-modal-tip {
+  margin: 0;
+  padding: 12px 24px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--ink-muted);
+  background: var(--bg-paper);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
 .map-hover-badge {
   position: absolute;
   top: 10px;

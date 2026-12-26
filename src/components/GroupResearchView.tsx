@@ -1,12 +1,19 @@
-import { AlertTriangle, Users } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, Download, Users } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchCityVectorMap, fetchGroupStudy, type GroupStudyApiResponse } from '../api/client';
 import { buildDeformedMapBundle } from '../core/tps';
 import { CITIES, CITY_ORDER } from '../data/cities';
 import { getPresentMetroLines } from '../data/metroColors';
 import type { Translations } from '../i18n/translations';
 import type { CityId, CityVectorMap, GroupAggregationResult, Locale, MapTheme, SolverMode } from '../types';
-import { DEFAULT_CAMERA, MapCanvas, computeSharedViewportBounds, type MapCamera } from './MapCanvas';
+import { renderGroupPoster } from '../utils/sharePoster';
+import {
+  DEFAULT_CAMERA,
+  MapCanvas,
+  computeSharedViewportBounds,
+  type MapCamera,
+  type MapCanvasHandle,
+} from './MapCanvas';
 
 interface GroupResearchViewProps {
   locale: Locale;
@@ -353,9 +360,34 @@ function CohortMapPanel({
     [landmarks, bundle],
   );
 
+  const mapRef = useRef<MapCanvasHandle | null>(null);
+
   const hasMap =
     (aggMethod === 'raw' && result.rawDistanceMap !== null) ||
     (aggMethod === 'aligned' && result.alignedIndividualCount > 0);
+
+  const handleDownloadGroupPoster = () => {
+    const src = mapRef.current?.getCanvas();
+    if (!src) return;
+    const poster = renderGroupPoster({
+      city,
+      locale,
+      cohortLabel,
+      sessionCount: result.sessionCount,
+      edgeCount: result.totalAnsweredEdges,
+      scaleFactor:
+        aggMethod === 'raw' && result.rawDistanceMap
+          ? result.rawDistanceMap.overallScaleFactor
+          : result.meanIndividualScale,
+      stress1: aggMethod === 'raw' && result.rawDistanceMap ? result.rawDistanceMap.stress1 : null,
+      mapCanvas: src,
+    });
+    const url = poster.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mindatlas-${city.id}-group-poster-3x4.png`;
+    a.click();
+  };
 
   return (
     <div className="map-frame">
@@ -367,12 +399,25 @@ function CohortMapPanel({
             {result.isStatisticallySmall && result.sessionCount > 0 ? ' (small sample)' : ''}
           </span>
         </div>
-        <div className="mono" style={{ color: 'var(--ink-secondary)' }}>
-          {aggMethod === 'raw' && result.rawDistanceMap
-            ? `scale ${result.rawDistanceMap.overallScaleFactor.toFixed(2)}× · stress ${result.rawDistanceMap.stress1.toFixed(3)}`
-            : result.meanIndividualScale !== null
-              ? `mean scale ${result.meanIndividualScale.toFixed(2)}× ± ${(result.scaleStdDev ?? 0).toFixed(2)}`
-              : '—'}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="mono" style={{ color: 'var(--ink-secondary)' }}>
+            {aggMethod === 'raw' && result.rawDistanceMap
+              ? `scale ${result.rawDistanceMap.overallScaleFactor.toFixed(2)}× · stress ${result.rawDistanceMap.stress1.toFixed(3)}`
+              : result.meanIndividualScale !== null
+                ? `mean scale ${result.meanIndividualScale.toFixed(2)}× ± ${(result.scaleStdDev ?? 0).toFixed(2)}`
+                : '—'}
+          </div>
+          {hasMap && (
+            <button
+              type="button"
+              className="toggle-pill"
+              onClick={handleDownloadGroupPoster}
+              style={{ padding: '4px 9px', fontSize: 11.5 }}
+            >
+              <Download size={12} />
+              {locale === 'en' ? '3:4 Poster' : locale === 'ja' ? '3:4 ポスター' : '3:4 海报'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -382,6 +427,7 @@ function CohortMapPanel({
         </div>
       ) : (
         <MapCanvas
+          ref={mapRef}
           city={city}
           locale={locale}
           trueLayers={bundle?.trueLayers ?? null}
