@@ -19,12 +19,13 @@ export interface GroupStudyApiResponse {
   }>;
 }
 
+const MAP_DATA_VERSION = '2026-12-26-full-admin';
 const mapCache = new Map<CityId, CityVectorMap>();
 
 export async function fetchCityVectorMap(cityId: CityId): Promise<CityVectorMap | null> {
   if (mapCache.has(cityId)) return mapCache.get(cityId)!;
   try {
-    const resp = await fetch(`/maps/${cityId}.json`);
+    const resp = await fetch(`/maps/${cityId}.json?v=${MAP_DATA_VERSION}`);
     if (!resp.ok) return null;
     const data = (await resp.json()) as CityVectorMap;
     mapCache.set(cityId, data);
